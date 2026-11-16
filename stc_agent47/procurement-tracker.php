@@ -140,10 +140,13 @@ else {
                                                         <div class="col-sm-12 col-md-4">
                                                             <div class="position-relative form-group">
                                                                 <label for="exampleEmail" class="">Unit</label>
-                                                                <select name="stc-pro-tra-unit" class="form-control" required>
-                                                                    <option>LOT</option>
-                                                                    <option>NOS</option>
-                                                                    <option>RMT</option>
+                                                                <select name="stc-pro-tra-unit" class="form-control call_unit" required>
+                                                                    <?php
+                                                                      if (!isset($con)) {
+                                                                        include_once __DIR__ . '/../MCU/db.php';
+                                                                      }
+                                                                      echo stc_unit_options_html($con, 'NOS', 'Select Unit', '', true);
+                                                                    ?>
                                                                 </select>
                                                             </div>
                                                         </div>

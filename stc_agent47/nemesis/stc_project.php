@@ -3823,8 +3823,8 @@ class pirates_supervisor extends tesseract{
 		$offset=($page - 1) * $per_page;
 
 		$optimusprime='
-		<div class="col-sm-12">
-			<table class="table table-bordered table-responsive">
+		<div class="stc-sdl-table-scroll" style="display:block;width:100%;max-width:100%;overflow-x:scroll;-webkit-overflow-scrolling:touch;">
+			<table class="table table-bordered table-hover stc-sdl-data-table" style="width:max-content;min-width:2600px;table-layout:auto;margin-bottom:0;">
 				<thead>
 					<tr>
 						<th class="text-center">DATE</th>
@@ -3974,9 +3974,9 @@ class pirates_supervisor extends tesseract{
 		if($optimusprimeqry && mysqli_num_rows($optimusprimeqry)>0){
 			foreach($optimusprimeqry as $row){
 
-				$list_date=(date('Y', strtotime($row['stc_status_down_list_date']))>1970) ? date('d-m-Y', strtotime($row['stc_status_down_list_date'])) : 'NA';
-				$rec_date=(date('Y', strtotime($row['stc_status_down_list_rect_date']))>1970) ? date('d-m-Y', strtotime($row['stc_status_down_list_rect_date'])) : 'NA';
-				$tar_date=(date('Y', strtotime($row['stc_status_down_list_target_date']))>1970) ? date('d-m-Y', strtotime($row['stc_status_down_list_target_date'])) : 'NA';
+				$list_date=$this->stc_safe_date($row['stc_status_down_list_date'], 'd-m-Y', 'NA');
+				$rec_date=$this->stc_safe_date($row['stc_status_down_list_rect_date'], 'd-m-Y', 'NA');
+				$tar_date=$this->stc_safe_date($row['stc_status_down_list_target_date'], 'd-m-Y', 'NA');
 
 				$updatejobdetails='';
 				$status='';
@@ -4013,13 +4013,13 @@ class pirates_supervisor extends tesseract{
 					';
 				}
 					
-					$today = !empty($row['stc_status_down_list_rect_date']) ? date("Y/m/d", strtotime($row['stc_status_down_list_rect_date'])) : date("Y/m/d") ; 
-					$startTimeStamp = strtotime(date('Y-m-d', strtotime($row['stc_status_down_list_date'])));
-		            $endTimeStamp = strtotime($today);
-
-		            $timeDiff = abs($endTimeStamp - $startTimeStamp);
-
-		            $dperiod = $timeDiff/86400;
+					$today = $this->stc_safe_date($row['stc_status_down_list_rect_date'], 'Y/m/d', date('Y/m/d'));
+					$startYmd = $this->stc_safe_date($row['stc_status_down_list_date'], 'Y-m-d', '');
+					$startTimeStamp = $startYmd !== '' ? strtotime($startYmd) : false;
+					$endTimeStamp = strtotime($today);
+					$dperiod = ($startTimeStamp !== false && $endTimeStamp !== false)
+						? (abs($endTimeStamp - $startTimeStamp) / 86400)
+						: 0;
 
 				$actionsec='';
 				if($_SESSION['stc_agent_role']==3){
@@ -4151,17 +4151,11 @@ class pirates_supervisor extends tesseract{
 						$supdater_name=$result['stc_cust_pro_supervisor_fullname'];
 					}
 				}
-				$statusupdatedate=date('d-m-Y', strtotime($row['stc_status_down_list_status_updated_on']));
-				if(date('Y', strtotime($row['stc_status_down_list_status_updated_on']))==1970){
-					$statusupdatedate='';
-				}
-				$updated_date=date('d-m-Y', strtotime($row['stc_status_down_list_updated_date']));
-				if(date('Y', strtotime($row['stc_status_down_list_updated_date']))==1970){
-					$updated_date='';
-				}
+				$statusupdatedate=$this->stc_safe_date($row['stc_status_down_list_status_updated_on'], 'd-m-Y', '');
+				$updated_date=$this->stc_safe_date($row['stc_status_down_list_updated_date'], 'd-m-Y', '');
 				$optimusprime.='
 					<tr>
-						<td>'.date('d-m-Y h:i a', strtotime($row['stc_status_down_list_date'])).'</td>
+						<td>'.$this->stc_safe_date($row['stc_status_down_list_date'], 'd-m-Y h:i a', 'NA').'</td>
 						<td>'.$row['stc_status_down_list_plocation'].'</td>
 						<td>'.$row['stc_status_down_list_sub_location'].'</td>
 						<td>'.$row['stc_status_down_list_area'].'</td>
@@ -4187,7 +4181,7 @@ class pirates_supervisor extends tesseract{
 						<td class="WORKSTATUS text-center" '.$statusbgcolor.'>'.$status.'</td>
 						<td class="PENDINGREASON">'.$row['stc_status_down_list_jobpending_details'].'</td>
 						<td class="PROGRESSREPORT">'.$row['stc_status_down_list_wipstatus'].'</td>
-						<td class="JOBDONEDETAILS">'.$row['stc_status_down_list_jobdone_details'].'<br>'.$updatejobdetails.'
+						<td class="JOBDONEDETAILS">'.$row['stc_status_down_list_jobdone_details'].'<br>'.$updatejobdetails.'</td>
 						<td class="REMARKS">'.$row['stc_status_down_list_remarks'].'</td>
 						<td class="CREATEDDETAILS">'.$row['stc_status_down_list_creator_details'].'</td>
 						<td class="CREATEDBY">'.$row['stc_cust_pro_supervisor_fullname'].'<br>'.$row['stc_cust_pro_supervisor_contact'].'</td>
@@ -4203,7 +4197,7 @@ class pirates_supervisor extends tesseract{
 		}else{
 			$optimusprime.='
 				<tr>
-					<td colspan="14">No Record Found.</td>
+					<td colspan="36" class="text-center text-muted">No Record Found.</td>
 				</tr>
 			';
 		}
@@ -4215,6 +4209,20 @@ class pirates_supervisor extends tesseract{
 		';
 		$optimusprime.=$pagination_html;
 		return $optimusprime;
+	}
+
+	private function stc_safe_date($value, $format = 'd-m-Y', $empty = 'NA'){
+		if($value === null || $value === ''){
+			return $empty;
+		}
+		$ts = strtotime((string)$value);
+		if($ts === false){
+			return $empty;
+		}
+		if((int)date('Y', $ts) <= 1970){
+			return $empty;
+		}
+		return date($format, $ts);
 	}
 
 	private function stc_build_sdl_pagination_html($page, $per_page, $total_pages, $total_records, $range_start, $range_end){

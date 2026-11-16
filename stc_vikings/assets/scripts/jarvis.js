@@ -31,12 +31,23 @@ $(document).ready(function(){
 				$('.call_sub_cat').html(data[1]);
 				$('.call_rack').html(data[2]);
 				$('.call_brand').html(data[3]);
+				// Refresh unit options from master when friday returns them
+				if (typeof data[4] !== 'undefined' && data[4] && String(data[4]).indexOf('<option') !== -1) {
+					var $unitSel = $('select[name="stcpdunit"], select.call_unit');
+					$unitSel.each(function(){
+						var prev = $(this).val();
+						$(this).html(data[4]);
+						if (prev) {
+							$(this).val(prev);
+						}
+					});
+				}
         // Get the text from the <span> element
         var unit = $('h5[for="unit"] span').text().trim(); // Fetch "NOS"
 
         // Match the text to an <option> and select it
         var found = false;
-        $('.stcpdunit option').each(function () {
+        $('select[name="stcpdunit"] option, .stcpdunit option, .call_unit option').each(function () {
             if ($(this).text().trim().toLowerCase() === unit.toLowerCase()) { // Case-insensitive comparison
                 $(this).prop('selected', true); // Select the matching <option>
                 found = true;

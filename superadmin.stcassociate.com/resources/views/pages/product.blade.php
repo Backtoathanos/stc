@@ -197,7 +197,9 @@
           </div>
           <div class="form-group">
             <label for="edit-unit">Unit</label>
-            <input type="text" class="form-control" id="edit-unit" name="edit-unit" placeholder="e.g. PCS">
+            <select class="form-control" id="edit-unit" name="edit-unit">
+              <option value="">Select Unit</option>
+            </select>
           </div>
           <div class="form-group">
             <label for="edit-image">Image URL / path</label>
@@ -274,7 +276,9 @@
           </div>
           <div class="form-group">
             <label for="add-unit">Unit</label>
-            <input type="text" class="form-control" id="add-unit" name="add-unit" placeholder="e.g. PCS">
+            <select class="form-control" id="add-unit" name="add-unit">
+              <option value="">Select Unit</option>
+            </select>
           </div>
           <div class="form-group">
             <label for="add-image">Image URL / path</label>
@@ -322,8 +326,25 @@
         categories: "{{ url('/master/product/options/categories') }}",
         subcategories: "{{ url('/master/product/options/subcategories') }}",
         racks: "{{ url('/master/product/options/racks') }}",
-        brands: "{{ url('/master/product/options/brands') }}"
+        brands: "{{ url('/master/product/options/brands') }}",
+        units: "{{ url('/master/unit/options') }}"
       };
+
+      function fillUnitSelect($el, selected) {
+        var sel = String(selected || '').toUpperCase();
+        $el.html('<option value="">Select Unit</option>');
+        $.getJSON(optUrls.units, function(rows){
+          (rows || []).forEach(function(r){
+            var t = String(r.title || '').toUpperCase();
+            $el.append($('<option></option>').attr('value', t).text(t));
+          });
+          if (sel) {
+            $el.val(sel);
+          }
+        });
+      }
+      fillUnitSelect($('#add-unit'), '');
+      fillUnitSelect($('#edit-unit'), '');
 
       function dropdownParentEl(modal) {
         var $c = modal.find('.modal-content').first();
@@ -502,7 +523,7 @@
         $('#edit-hsncode').val(p.hsncode || '');
         $('#edit-gst').val(p.gst === '' || p.gst === null ? '' : p.gst);
         $('#edit-sale_percentage').val(p.sale_percentage === '' || p.sale_percentage === null ? '' : p.sale_percentage);
-        $('#edit-unit').val(p.unit || '');
+        fillUnitSelect($('#edit-unit'), p.unit || '');
         $('#edit-image').val(p.image || '');
         $('#edit-status').val(String(p.status));
         initEditProductSelect2FromPayload(p);

@@ -62,30 +62,217 @@ else {
                 white-space: nowrap;
         }
 
+        .stc-sdl-filter-card {
+            border: 1px solid #e8ecf1;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+        }
+        .stc-sdl-filter-card .card-body {
+            padding: 18px 20px 16px;
+        }
+        .stc-sdl-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 14px;
+            align-items: flex-end;
+        }
+        .stc-sdl-field {
+            flex: 1 1 160px;
+            min-width: 140px;
+            margin: 0;
+        }
+        .stc-sdl-field-loc {
+            flex: 2 1 260px;
+            min-width: 220px;
+        }
+        .stc-sdl-field-actions {
+            flex: 0 0 auto;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            margin-left: auto;
+        }
+        .stc-sdl-lbl {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475467;
+            margin: 0 0 6px;
+            letter-spacing: 0.01em;
+        }
+        .stc-sdl-toolbar .form-control {
+            height: 38px;
+            border-radius: 8px;
+            border-color: #d0d5dd;
+            font-size: 13px;
+            box-shadow: none;
+        }
+        .stc-sdl-toolbar .form-control:focus {
+            border-color: #3f6ad8;
+            box-shadow: 0 0 0 3px rgba(63, 106, 216, 0.12);
+        }
+        #stc-agent-sup-std-location-find {
+            background: #fff !important;
+            color: #1d2939 !important;
+            border: 1px solid #d0d5dd !important;
+            text-align: left !important;
+            font-weight: 500;
+            padding-left: 12px;
+            appearance: auto;
+            -webkit-appearance: menulist;
+        }
+        .stc-sdl-btn-find {
+            height: 38px;
+            min-width: 96px;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0 18px;
+            line-height: 38px;
+            display: inline-block;
+            text-align: center;
+            background: #12b76a !important;
+            border-color: #12b76a !important;
+            color: #fff !important;
+            box-shadow: none;
+        }
+        .stc-sdl-btn-find:hover {
+            background: #039855 !important;
+            border-color: #039855 !important;
+            color: #fff !important;
+        }
+        .stc-sdl-btn-fields {
+            height: 38px;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0 14px;
+            line-height: 38px;
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .stc-sdl-fields-wrap {
+            position: relative;
+        }
         .stc-datatable-filter-ul li{
             display: none;
+            list-style: none;
+            margin: 0;
+            padding: 6px 10px;
+            clear: both;
         }
         .stc-datatable-filter-ul{
-            background: #fbfbfb;
+            display: none;
+            background: #fff;
             position: absolute;
-            top:91px;
+            top: calc(100% + 6px);
+            right: 0;
             z-index: 90;
             list-style-type: none;
+            margin: 0;
+            padding: 8px 0;
+            min-width: 280px;
+            max-height: 360px;
+            overflow-y: auto;
+            border: 1px solid #e4e7ec;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+        }
+        .stc-datatable-filter-ul .filter-span {
+            margin-left: 8px;
+            font-size: 12px;
+            color: #344054;
         }
         .stc-datatable-filter{
             z-index: 90;
+        }
+        .stc-sdl-results-card {
+            border: 1px solid #e8ecf1;
+            border-radius: 10px;
+            min-height: 120px;
+            overflow: visible !important;
+            min-width: 0;
+        }
+        .stc-sdl-results-card .card-body {
+            padding: 16px;
+            overflow: visible !important;
+            min-width: 0;
         }
         .stc-sdl-pagination-wrap .pagination .page-item.disabled .page-link{
             pointer-events: none;
             opacity: 0.55;
         }
-        .stc-std-search-result .table-responsive{
-            overflow-x: auto;
+        .stc-std-search-result {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow: visible !important;
+        }
+        /* Force horizontal scroll — do not let Bootstrap .table width:100% squeeze columns */
+        .stc-sdl-table-scroll {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            overflow-x: scroll !important;
+            overflow-y: hidden !important;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #e4e7ec;
+            border-radius: 8px;
+            background: #fff;
+        }
+        table.table.stc-sdl-data-table,
+        .stc-sdl-data-table {
+            width: max-content !important;
+            min-width: 2600px !important;
+            max-width: none !important;
+            margin-bottom: 0 !important;
+            table-layout: auto !important;
+        }
+        table.table.stc-sdl-data-table thead th,
+        .stc-sdl-data-table thead th {
+            white-space: nowrap !important;
+            vertical-align: middle;
+            font-size: 12px;
+            background: #f8fafc;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            min-width: 120px;
+            padding: 10px 12px !important;
+            word-break: normal !important;
+            overflow: visible !important;
+        }
+        table.table.stc-sdl-data-table tbody td,
+        .stc-sdl-data-table tbody td {
+            white-space: nowrap !important;
+            vertical-align: middle;
+            font-size: 13px;
+            min-width: 120px;
+            padding: 8px 12px !important;
+            word-break: normal !important;
+            overflow: visible !important;
+        }
+        #view-sdl .row,
+        #view-sdl .col-md-12,
+        #view-sdl .col-xl-12,
+        #view-sdl .col-sm-12 {
+            min-width: 0;
+            max-width: 100%;
         }
         .stc-sdl-loading{
             padding: 24px;
             text-align: center;
             color: #6c757d;
+        }
+        @media (max-width: 991px) {
+            .stc-sdl-field-actions {
+                width: 100%;
+                margin-left: 0;
+            }
+            .stc-sdl-btn-find,
+            .stc-sdl-btn-fields {
+                flex: 1;
+                text-align: center;
+            }
         }
     </style>
 </head>
@@ -108,121 +295,155 @@ else {
                     <div class="tab-content">
                         <div class="tab-pane tabs-animation fade show active" id="view-sdl" role="tabpanel">
                             <div class="row">
-                                <div class="col-md-12 col-xl-12"> 
-                                    <div class="main-card mb-3 card">
+                                <div class="col-md-12 col-xl-12">
+                                    <div class="main-card mb-3 card stc-sdl-filter-card">
                                         <div class="card-body">
-                                            <div class="row">
-                                                <div class="col-md-12 col-xl-12">
-                                                    <h5>Location/Site Name :</h5><br>
-                                                    <select class="btn btn-success form-control " id="stc-agent-sup-std-location-find">
-                                                        <option value="NA">Select</option>
+                                            <div class="stc-sdl-toolbar">
+                                                <div class="stc-sdl-field stc-sdl-field-loc">
+                                                    <label class="stc-sdl-lbl" for="stc-agent-sup-std-location-find">Location / Site</label>
+                                                    <select class="form-control" id="stc-agent-sup-std-location-find">
+                                                        <option value="NA">Select location</option>
                                                         <?php
                                                             include_once("../MCU/db.php");
+                                                            $agent_id = mysqli_real_escape_string($con, (string)$_SESSION['stc_agent_id']);
+                                                            // Include locations from: own supervisors, supervisor collaboration,
+                                                            // and project collaboration (same as Project Management shared projects).
                                                             $query="
-                                                                SELECT DISTINCT `stc_status_down_list_plocation`
-                                                                FROM `stc_status_down_list`
-                                                                LEFT JOIN `stc_cust_pro_supervisor` 
-                                                                ON `stc_cust_pro_supervisor_id` = `stc_status_down_list_created_by`
-                                                                LEFT JOIN `stc_cust_pro_supervisor_collaborate` 
-                                                                ON `stc_cust_pro_supervisor_collaborate_userid` = `stc_status_down_list_created_by`
-                                                                WHERE (`stc_cust_pro_supervisor_collaborate_teamid` = '".$_SESSION['stc_agent_id']."' 
-                                                                OR `stc_cust_pro_supervisor_created_by` = '".$_SESSION['stc_agent_id']."') 
-                                                                AND `stc_status_down_list_plocation` <> '' 
-                                                                AND `stc_status_down_list_plocation` <> 'Select'
-                                                                ORDER BY `stc_status_down_list_plocation` ASC
+                                                                SELECT loc AS stc_status_down_list_plocation FROM (
+                                                                    SELECT DISTINCT SDL.`stc_status_down_list_plocation` AS loc
+                                                                    FROM `stc_status_down_list` SDL
+                                                                    LEFT JOIN `stc_cust_pro_supervisor` S
+                                                                      ON S.`stc_cust_pro_supervisor_id` = SDL.`stc_status_down_list_created_by`
+                                                                    LEFT JOIN `stc_cust_pro_supervisor_collaborate` SC
+                                                                      ON SC.`stc_cust_pro_supervisor_collaborate_userid` = SDL.`stc_status_down_list_created_by`
+                                                                     AND SC.`stc_cust_pro_supervisor_collaborate_status` = 1
+                                                                    WHERE (
+                                                                        SC.`stc_cust_pro_supervisor_collaborate_teamid` = '".$agent_id."'
+                                                                        OR S.`stc_cust_pro_supervisor_created_by` = '".$agent_id."'
+                                                                    )
+
+                                                                    UNION
+
+                                                                    SELECT DISTINCT D.`stc_status_down_list_department_location` AS loc
+                                                                    FROM `stc_status_down_list_department` D
+                                                                    INNER JOIN `stc_cust_project` P
+                                                                      ON P.`stc_cust_project_id` = D.`stc_status_down_list_department_loc_id`
+                                                                    LEFT JOIN `stc_cust_project_collaborate` C
+                                                                      ON C.`stc_cust_project_collaborate_projectid` = P.`stc_cust_project_id`
+                                                                     AND C.`stc_cust_project_collaborate_status` = 1
+                                                                    WHERE (
+                                                                        P.`stc_cust_project_createdby` = '".$agent_id."'
+                                                                        OR C.`stc_cust_project_collaborate_teamid` = '".$agent_id."'
+                                                                    )
+
+                                                                    UNION
+
+                                                                    SELECT DISTINCT SDL2.`stc_status_down_list_plocation` AS loc
+                                                                    FROM `stc_status_down_list` SDL2
+                                                                    INNER JOIN `stc_cust_project` P2
+                                                                      ON P2.`stc_cust_project_id` = SDL2.`stc_status_down_list_location`
+                                                                    LEFT JOIN `stc_cust_project_collaborate` C2
+                                                                      ON C2.`stc_cust_project_collaborate_projectid` = P2.`stc_cust_project_id`
+                                                                     AND C2.`stc_cust_project_collaborate_status` = 1
+                                                                    WHERE (
+                                                                        P2.`stc_cust_project_createdby` = '".$agent_id."'
+                                                                        OR C2.`stc_cust_project_collaborate_teamid` = '".$agent_id."'
+                                                                    )
+                                                                ) locs
+                                                                WHERE loc IS NOT NULL
+                                                                  AND TRIM(loc) <> ''
+                                                                  AND loc <> 'Select'
+                                                                ORDER BY loc ASC
                                                             ";
                                                             $dept_qry=mysqli_query($con, $query);
-                                                            foreach($dept_qry as $dept_row){
-                                                                echo '<option>'.$dept_row['stc_status_down_list_plocation'].'</option>';
+                                                            if ($dept_qry) {
+                                                                while ($dept_row = mysqli_fetch_assoc($dept_qry)) {
+                                                                    $loc = htmlspecialchars($dept_row['stc_status_down_list_plocation'], ENT_QUOTES, 'UTF-8');
+                                                                    echo '<option value="'.$loc.'">'.$loc.'</option>';
+                                                                }
                                                             }
                                                         ?>
-                                                    </select> 
+                                                    </select>
                                                 </div>
-                                                <div class="col-md-4 col-xl-4"> 
-                                                    <h5>Search by choice :</h5><br>
-                                                    <input type="text" class="form-control stc-agent-sup-search-field" placeholder="Search by choice">                                            
+                                                <div class="stc-sdl-field">
+                                                    <label class="stc-sdl-lbl" for="stc-agent-sup-search-field">Search</label>
+                                                    <input type="text" id="stc-agent-sup-search-field" class="form-control stc-agent-sup-search-field" placeholder="Project, area, equipment…">
                                                 </div>
-                                                <div class="col-md-4 col-xl-4"> 
-                                                    <h5>Employee Type :</h5><br>
-                                                    <select class="form-control stc-agent-sup-emptype">
-                                                        <option value="NA">Select</option>
+                                                <div class="stc-sdl-field">
+                                                    <label class="stc-sdl-lbl" for="stc-agent-sup-emptype">Employee type</label>
+                                                    <select class="form-control stc-agent-sup-emptype" id="stc-agent-sup-emptype">
+                                                        <option value="NA">All</option>
                                                         <option value="Service Group">Service Group</option>
                                                     </select>
-                                                </div>      
-                                                <div class="col-md-4 col-xl-4"> 
-                                                    <h5>Work Status :</h5><br>
-                                                    <select class="form-control stc-agent-sup-status">
+                                                </div>
+                                                <div class="stc-sdl-field">
+                                                    <label class="stc-sdl-lbl" for="stc-agent-sup-status">Work status</label>
+                                                    <select class="form-control stc-agent-sup-status" id="stc-agent-sup-status">
                                                         <option value="1">PLANNING</option>
                                                         <option value="2">DOWN</option>
                                                         <option value="3">WORK-IN-PROGRESS</option>
                                                         <option value="4">WORK DONE</option>
                                                         <option value="5">WORK COMPLETE</option>
                                                         <option value="6">CLOSED</option>
-                                                    </select>                                      
+                                                    </select>
+                                                </div>
+                                                <div class="stc-sdl-field-actions">
+                                                    <a href="#" class="btn btn-success stc-sdl-btn-find stc-std-list-show-hit"><i class="fa fa-search"></i> Find</a>
+                                                    <div class="stc-sdl-fields-wrap">
+                                                        <a href="javascript:void(0)" class="btn btn-primary stc-sdl-btn-fields data-fields-display">Data Fields</a>
+                                                        <ul class="stc-datatable-filter-ul">
+                                                            <?php
+                                                                $data_filter = array(
+                                                                    'EQUIPMENTTYPE' => 'EQUIPMENT TYPE',
+                                                                    'EQUIPMENTNO' => 'EQUIPMENT NO',
+                                                                    'EQUIPMENTSTATUS' => 'EQUIPMENT STATUS',
+                                                                    'QUANITTY' => 'QUANITTY',
+                                                                    'CAPACITY' => 'CAPACITY',
+                                                                    'REASONATTRIBUTE' => 'REASON ATTRIBUTE',
+                                                                    'JOBPLANNING' => 'JOB PLANNING',
+                                                                    'TYPEOFJOB' => 'TYPE OF JOB',
+                                                                    'VARIETIESOFJOB' => 'VARIETIES OF JOB',
+                                                                    'PERMITNO' => 'PERMIT NO',
+                                                                    'RESPONSIBLEPERSONNAMEMOBILENO' => 'RESPONSIBLE PERSON NAME & MOBILE NO',
+                                                                    'DOWNREASON' => 'REASON',
+                                                                    'MATERIALSREQ' => 'MATERIALS REQ',
+                                                                    'MANPOWERREQ' => 'MAN POWER REQ',
+                                                                    'TOOLSREQ' => 'TOOLS REQ',
+                                                                    'WORKCOMPLETIONTARGETDATE' => 'WORK COMPLETION TARGET DATE',
+                                                                    'ACTUALWORKCOMPLETIONDATE' => 'ACTUAL WORK COMPLETION DATE',
+                                                                    'USEDMATERIAL' => 'USED MATERIAL',
+                                                                    'STOCKMATERIAL' => 'STOCK MATERIAL',
+                                                                    'DOWNPERIOD' => 'DOWN PERIOD',
+                                                                    'WORKSTATUS' => 'WORK STATUS',
+                                                                    'PENDINGREASON' => 'PENDING REASON',
+                                                                    'JOBDONEDETAILS' => 'JOB DONE DETAILS',
+                                                                    'REMARKS' => 'REMARKS',
+                                                                    'CREATEDDETAILS' => 'CREATOR NAME & CONTACT NUMBER',
+                                                                    'CREATEDBY' => 'CREATED BY',
+                                                                    'DESIGNATION' => 'DESIGNATION',
+                                                                    'UPDATEDBY' => 'UPDATED BY',
+                                                                    'UPDATEDON' => 'UPDATED ON',
+                                                                    'STATUSUPDATEDBY' => 'STATUS UPDATED BY',
+                                                                    'STATUSUPDATEDON' => 'STATUS UPDATED ON'
+                                                                );
+                                                                foreach($data_filter as $data_filter_key=>$data_filter_row){
+                                                                    echo '<li><input type="checkbox" class="stc-datatable-filter" style="display:block;float:left;position:relative;top:3px" id="'.$data_filter_key.'" value="'.$data_filter_key.'"><span class="filter-span">'.$data_filter_row.'</span></li>';
+                                                                }
+                                                            ?>
+                                                        </ul>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-12 col-xl-12"> 
-                                    <div class="main-card mb-3 card">
-                                        <div class="card-body">
-                                            <div class="card mb-3 widget-content">
-                                                <a href="#" class="form-control btn btn-success stc-std-list-show-hit">Find</a>
-                                            </div>
-                                                
-                                            <ul class="btn btn-default stc-datatable-filter-ul"><a href="javascript:void(0)" class="data-fields-display btn btn-primary">Data Fields</a>
-                                                <?php 
-                                                    $data_filter = array(
-                                                        'EQUIPMENTTYPE' => 'EQUIPMENT TYPE',
-                                                        'EQUIPMENTNO' => 'EQUIPMENT NO',
-                                                        'EQUIPMENTSTATUS' => 'EQUIPMENT STATUS',
-                                                        'QUANITTY' => 'QUANITTY',
-                                                        'CAPACITY' => 'CAPACITY',
-                                                        'REASONATTRIBUTE' => 'REASON ATTRIBUTE',
-                                                        'JOBPLANNING' => 'JOB PLANNING',
-                                                        'TYPEOFJOB' => 'TYPE OF JOB',
-                                                        'VARIETIESOFJOB' => 'VARIETIES OF JOB',
-                                                        'PERMITNO' => 'PERMIT NO',
-                                                        'RESPONSIBLEPERSONNAMEMOBILENO' => 'RESPONSIBLE PERSON NAME & MOBILE NO',
-                                                        'DOWNREASON' => 'REASON',
-                                                        'MATERIALSREQ' => 'MATERIALS REQ',
-                                                        'MANPOWERREQ' => 'MAN POWER REQ',
-                                                        'TOOLSREQ' => 'TOOLS REQ',
-                                                        'WORKCOMPLETIONTARGETDATE' => 'WORK COMPLETION TARGET DATE',
-                                                        'ACTUALWORKCOMPLETIONDATE' => 'ACTUAL WORK COMPLETI ON DATE',
-                                                        'USEDMATERIAL' => 'USED MATERIAL',
-                                                        'STOCKMATERIAL' => 'STOCK MATERIAL',
-                                                        'DOWNPERIOD' => 'DOWN PERIOD',
-                                                        'WORKSTATUS' => 'WORK STATUS',
-                                                        'PENDINGREASON' => 'PENDING REASON',
-                                                        'JOBDONEDETAILS' => 'JOB DONE DETAILS',
-                                                        'REMARKS' => 'REMARKS',
-                                                        'CREATEDDETAILS' => 'CREATOR NAME & CONTACT NUMBER',
-                                                        'CREATEDBY' => 'CREATED BY',
-                                                        'DESIGNATION' => 'DESIGNATION',
-                                                        'UPDATEDBY' => 'UPDATED BY',
-                                                        'UPDATEDON' => 'UPDATED ON',
-                                                        'STATUSUPDATEDBY' => 'STATUS UPDATED BY',
-                                                        'STATUSUPDATEDON' => 'STATUS UPDATED ON'
-                                                    );
-                                                    foreach($data_filter as $data_filter_key=>$data_filter_row){
-                                                        echo '<li class="mt-2"><input type="checkbox" class="stc-datatable-filter" style="display:block;float:left;position:relative;top:3px" id="'.$data_filter_key.'" value="'.$data_filter_key.'"><span class="filter-span">'.$data_filter_row.'</span></li>';
-                                                    }
-                                                ?>
-                                                <!-- <li class="mt-2"><input type="checkbox" class="stc-datatable-filter" style="display:block;float:left;position:relative;top:3px" id="EQUIPMENTTYPE" value="EQUIPMENTTYPE"><span class="filter-span">EQUIPMENT TYPE</span></li>
-                                                <li class="mt-2"><input type="checkbox" class="stc-datatable-filter" style="display:block;float:left;position:relative;top:3px" id="EQUIPMENTNO" value="EQUIPMENTNO"><span class="filter-span">EQUIPMENT NO</span></li>
-                                                <li class="mt-2"><input type="checkbox" class="stc-datatable-filter" style="display:block;float:left;position:relative;top:3px" id="EQUIPMENTSTATUS" value="EQUIPMENTSTATUS"><span class="filter-span">EQUIPMENT STATUS</span></li> -->
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>   
                             </div>
                             <div class="row">
-                                <div class="col-md-12 col-xl-12"> 
-                                    <div class="main-card mb-3 card">
+                                <div class="col-md-12 col-xl-12">
+                                    <div class="main-card mb-3 card stc-sdl-results-card">
                                         <div class="card-body">
-                                            <div class="card mb-3 widget-content stc-std-search-result row" >
+                                            <div class="stc-std-search-result">
+                                                <div class="text-muted text-center" style="padding:28px 12px;">Select a location and click Find.</div>
                                             </div>
                                         </div>
                                     </div>
@@ -269,11 +490,6 @@ else {
     </script>
     <script>
         $(document).ready(function(){
-            var screenwidth=$(window).width();
-            var finalwidth=screenwidth - (screenwidth * 0.20);
-            var percent=finalwidth/screenwidth * 100;
-            $('.stc-std-search-result').width(finalwidth);
-
             var sdlPageState = { page: 1, per_page: 25 };
 
             function stcLoadDownList(page){
@@ -289,6 +505,7 @@ else {
                     sdlPageState.page = parseInt(page, 10) || 1;
                 }
                 $('.stc-datatable-filter-ul').hide();
+                $('.stc-datatable-filter-ul li').hide();
                 $('.stc-std-search-result').html('<div class="stc-sdl-loading">Loading records...</div>');
                 $.ajax({
                     url         : "nemesis/stc_project.php",
@@ -304,7 +521,6 @@ else {
                     },
                     success     : function(response_sdl){
                         $('.stc-std-search-result').html(response_sdl);
-                        $('.stc-datatable-filter-ul').show();
                         $('.stc-datatable-filter').prop('checked', false);
                         $('.stc-sdl-per-page').val(String(sdlPageState.per_page));
                     },
@@ -313,6 +529,14 @@ else {
                     }
                 });
             }
+
+            $('.stc-agent-sup-search-field').on('keydown', function(e){
+                if(e.which === 13){
+                    e.preventDefault();
+                    sdlPageState.page = 1;
+                    stcLoadDownList(1);
+                }
+            });
 
             // call status down list
             $('body').delegate('.stc-std-list-show-hit', 'click', function(e){
@@ -431,7 +655,21 @@ else {
 
             $('body').delegate('.data-fields-display', 'click', function(e){
                 e.preventDefault();
-                $('.stc-datatable-filter-ul li').toggle(200);
+                var $ul = $('.stc-datatable-filter-ul');
+                if($ul.is(':visible')){
+                    $ul.hide();
+                    $ul.find('li').hide();
+                }else{
+                    $ul.show();
+                    $ul.find('li').show();
+                }
+            });
+
+            $(document).on('click', function(e){
+                if(!$(e.target).closest('.stc-sdl-fields-wrap').length){
+                    $('.stc-datatable-filter-ul').hide();
+                    $('.stc-datatable-filter-ul li').hide();
+                }
             });
 
             $('body').delegate('.filter-span', 'click', function(e){

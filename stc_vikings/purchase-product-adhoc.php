@@ -1557,31 +1557,14 @@ include("kattegat/role_check.php");
                                                                 />
                                                                 <select 
                                                                     name="unit[]"
-                                                                    class="form-control validate"
+                                                                    class="form-control validate call_unit"
                                                                   >
-                                                                    <option>BAG</option>
-                                                                    <option>BOX</option>
-                                                                    <option>BUNDLE</option>
-                                                                    <option>CASE</option>
-                                                                    <option>CFT</option>
-                                                                    <option>CuMTR</option>
-                                                                    <option>DRUM</option>
-                                                                    <option>FEET</option>
-                                                                    <option>GM</option>
-                                                                    <option>JAR</option>
-                                                                    <option>KGS</option>
-                                                                    <option>LTR</option>
-                                                                    <option>MTR</option>
-                                                                    <option>MTS</option>
-                                                                    <option selected>NOS</option>
-                                                                    <option>PAIR</option>
-                                                                    <option>PKT</option>
-                                                                    <option>ROLL</option>
-                                                                    <option>SET</option>
-                                                                    <option>SQFT</option>
-                                                                    <option>SQMM</option>
-                                                                    <option>SQMT</option>
-                                                                    <option>TONS</option>
+                                                                    <?php
+                                                                      if (!isset($con)) {
+                                                                        include_once __DIR__ . '/../MCU/db.php';
+                                                                      }
+                                                                      echo stc_unit_options_html($con, 'NOS', 'Select Unit', '', true);
+                                                                    ?>
                                                                   </select>
                                                             </td>
                                                             <td>
@@ -6337,12 +6320,17 @@ include("kattegat/role_check.php");
                       for=""
                       >Item Unit
                     </h5>
-                    <input
+                    <select
                       id="stcpoadhoceitemunit"
-                      type="text"
-                      placeholder="Edit Unit"
-                      class="form-control validate"
-                    />
+                      class="form-control validate call_unit"
+                    >
+                      <?php
+                        if (!isset($con)) {
+                          include_once __DIR__ . '/../MCU/db.php';
+                        }
+                        echo stc_unit_options_html($con, '', 'Select Unit', '', true);
+                      ?>
+                    </select>
                   </div>
                 </div>    
                 <div class="col-xl-12 col-md-12 col-sm-12">

@@ -17,6 +17,7 @@ use App\Http\Controllers\StateController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\SubCategoryController;
 use App\Http\Controllers\BrandController;
+use App\Http\Controllers\UnitController;
 use App\Http\Controllers\RackController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ProductController;
@@ -155,6 +156,14 @@ Route::group(['middleware' => 'superadmin'], function(){
     Route::post('/master/brand/create', [BrandController::class, 'create']); 
     Route::post('/master/brand/edit', [BrandController::class, 'update']);    
     Route::get('/master/brand/delete', [BrandController::class, 'delete']);
+
+    //  unit through ajax
+    Route::get('/master/unit', [UnitController::class, 'show']);
+    Route::get('/master/unit/list', [UnitController::class, 'list']);
+    Route::post('/master/unit/create', [UnitController::class, 'create']);
+    Route::post('/master/unit/edit', [UnitController::class, 'update']);
+    Route::get('/master/unit/delete', [UnitController::class, 'delete']);
+    Route::get('/master/unit/options', [UnitController::class, 'options']);
 
     //  rack through ajax
     Route::get('/master/rack', [RackController::class, 'show']);    

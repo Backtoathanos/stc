@@ -182,6 +182,29 @@ class aether extends tesseract{
 		return $odin;
 	}
 
+	public function call_unit($selected=''){
+		return stc_unit_options_html($this->stc_dbs, $selected, 'Select Unit', 'NA', true);
+	}
+
+	public function unit_name_in($unit_name){
+		$unit_name = strtoupper(trim((string)$unit_name));
+		if ($unit_name === '') {
+			return "Unit name required!!";
+		}
+		$check = mysqli_query($this->stc_dbs, "
+			SELECT * FROM `stc_unit`
+			WHERE `stc_unit_title`='".mysqli_real_escape_string($this->stc_dbs, $unit_name)."'
+		");
+		if($check && mysqli_num_rows($check) > 0){
+			return "This Unit Is Already In Record!!";
+		}
+		$ins = mysqli_query($this->stc_dbs, "
+			INSERT INTO `stc_unit`(`stc_unit_title`, `stc_unit_status`)
+			VALUES('".mysqli_real_escape_string($this->stc_dbs, $unit_name)."', 1)
+		");
+		return $ins ? ($unit_name." Added!!") : "Something went wrong!!";
+	}
+
 	// add data from product section
 	public function stc_product_hit($stcpdname, $stcpddsc, $stcpdcat, $stcpdsubcat, $stcpdhsn, $stcpdpercentage, $stcpdunit, $stcpdstatus, $stcpdgst, $stcpdimages, $stcpdbrand){
 		$stc_filter_add_product=$stcpdname;
@@ -1602,19 +1625,29 @@ if(isset($_POST['brand_hit'])){
 	echo json_encode($objlokiout);
 }
 
+// unit hit
+if(isset($_POST['unit_hit'])){
+	$unit_name=isset($_POST['unit_name']) ? $_POST['unit_name'] : '';
+	$objloki=new aether();
+	$objlokiout=$objloki->unit_name_in($unit_name);
+	echo json_encode($objlokiout);
+}
+
 // call to the product page
 if(isset($_POST['friday'])){
 	$fridaycat=new aether();
 	$fridaysubcat=new aether();
 	$fridayrack=new aether();
 	$fridaybrand=new aether();
+	$fridayunit=new aether();
 
 	$objfridaycat=$fridaycat->call_category();
 	$objfridaysubcat=$fridaysubcat->call_sub_category();
 	$objfridayrack=$fridayrack->call_rack();
 	$objfridaybrand=$fridaybrand->call_brand();
+	$objfridayunit=$fridayunit->call_unit();
 
-	$mount=array($objfridaycat, $objfridaysubcat, $objfridayrack, $objfridaybrand);
+	$mount=array($objfridaycat, $objfridaysubcat, $objfridayrack, $objfridaybrand, $objfridayunit);
 	echo json_encode($mount);
 }
 

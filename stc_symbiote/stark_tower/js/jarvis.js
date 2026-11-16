@@ -133,6 +133,16 @@ $(document).ready(function(){
 				$('.call_sub_cat').html(data[1]);
 				$('.call_rack').html(data[2]);
 				$('.call_brand').html(data[3]);
+				if (typeof data[4] !== 'undefined' && data[4] && String(data[4]).indexOf('<option') !== -1) {
+					var $unitSel = $('select[name="stcpdunit"], select.call_unit');
+					$unitSel.each(function(){
+						var prev = $(this).val();
+						$(this).html(data[4]);
+						if (prev) {
+							$(this).val(prev);
+						}
+					});
+				}
 				// $('count_pro').html(data[4]);
 			}
 		});

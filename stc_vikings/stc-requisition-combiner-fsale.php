@@ -1467,30 +1467,13 @@ STCAuthHelper::checkAuth();?>
                       <input type="number" class="form-control" id="itemQuantity" name="item_quantity" placeholder="Qty" step="0.01" required>
                     </td>
                     <td>
-                      <select class="form-control" id="itemUnit" name="item_unit" required>
-                        <option value="NA">SELECT</option>
-                        <option value="BAG">BAG</option>
-                        <option value="BOTTLE">BOTTLE</option>
-                        <option value="BOX">BOX</option>
-                        <option value="BUNDLE">BUNDLE</option>
-                        <option value="CASE">CASE</option>
-                        <option value="CBM">CBM</option>
-                        <option value="CFT">CFT</option>
-                        <option value="COIL">COIL</option>
-                        <option value="FEET">FEET</option>
-                        <option value="JAR">JAR</option>
-                        <option value="KGS">KGS</option>
-                        <option value="LOT">LOT</option>
-                        <option value="LTR">LTR</option>
-                        <option value="MTR">MTR</option>
-                        <option value="MTS">MTS</option>
-                        <option value="NOS">NOS</option>
-                        <option value="PAIR">PAIR</option>
-                        <option value="PKT">PKT</option>
-                        <option value="ROLL">ROLL</option>
-                        <option value="SET">SET</option>
-                        <option value="SQFT">SQFT</option>
-                        <option value="SQMT">SQMT</option>
+                      <select class="form-control call_unit" id="itemUnit" name="item_unit" required>
+                        <?php
+                          if (!isset($con)) {
+                            include_once __DIR__ . '/../MCU/db.php';
+                          }
+                          echo stc_unit_options_html($con, 'NOS', 'SELECT', 'NA', true);
+                        ?>
                       </select>
                     </td>
                     <td>

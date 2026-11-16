@@ -24,6 +24,9 @@
         <a href="add-brand.php" data-toggle="tooltip" data-placement="left" title="Brand" class="menu-item">
           <p id="count_brand">6</p>
         </a>
+        <a href="add-unit.php" data-toggle="tooltip" data-placement="left" title="Unit" class="menu-item">
+          <p id="count_unit">U</p>
+        </a>
         
       </nav> 
 

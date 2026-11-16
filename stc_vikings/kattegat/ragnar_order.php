@@ -1071,16 +1071,13 @@ class ragnarRequisitionView extends tesseract{
 						$type_select.='<option value="'.$typearrayorw.'">'.$typearrayorw.'</option>';
 					}
 				}
-				$unitarray = array('Nos', 'Set', 'Feet', 'Mtr', 'Sqmt', 'Ltr', 'Bag', 'Roll', 'Lot', 'Kgs', 'Pkt', 'Case', 'Bundle', 'CFT', 'Pair', 'Jar');
-				asort($unitarray);
-				$unit_select= '<option value="NA">Please Select Unit</option>';
-				foreach($unitarray as $unitarrayorw){
-					if(strtolower($unitarrayorw)==strtolower($ivarreqitemrow['stc_cust_super_requisition_list_items_unit'])){
-						$unit_select.='<option value="'.$unitarrayorw.'" selected>'.$unitarrayorw.'</option>';
-					}else{
-						$unit_select.='<option value="'.$unitarrayorw.'">'.$unitarrayorw.'</option>';
-					}
-				}
+				$unit_select = stc_unit_options_html(
+					$this->stc_dbs,
+					(string)($ivarreqitemrow['stc_cust_super_requisition_list_items_unit'] ?? ''),
+					'Please Select Unit',
+					'NA',
+					true
+				);
 				$check_loki=mysqli_query($this->stc_dbs, "SELECT `stc_merchant_id`, `stc_merchant_name` FROM `stc_merchant` GROUP BY `stc_merchant_name` ASC");
 				$odin='<option value="NA" selected>Select Merchant</option>';
 				$do_action=mysqli_num_rows($check_loki);

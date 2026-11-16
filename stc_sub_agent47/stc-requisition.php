@@ -795,30 +795,13 @@
                                                     </div>
                                                     <div class="stc-reqm-field">
                                                         <label class="stc-reqm-lbl">Unit</label>
-                                                        <select class="form-control stc-sup-unit" name="stc-sup-unit[]">
-                                                            <option value="NA">SELECT</option>
-                                                            <option value="BAG">BAG</option>
-                                                            <option value="BOTTLE">BOTTLE</option>
-                                                            <option value="BOX">BOX</option>
-                                                            <option value="BUNDLE">BUNDLE</option>
-                                                            <option value="CASE">CASE</option>
-                                                            <option value="CBM">CBM</option>
-                                                            <option value="CFT">CFT</option>
-                                                            <option value="COIL">COIL</option>
-                                                            <option value="FEET">FEET</option>
-                                                            <option value="JAR">JAR</option>
-                                                            <option value="KGS">KGS</option>
-                                                            <option value="LOT">LOT</option>
-                                                            <option value="LTR">LTR</option>
-                                                            <option value="MTR">MTR</option>
-                                                            <option value="MTS">MTS</option>
-                                                            <option value="NOS">NOS</option>
-                                                            <option value="PAIR">PAIR</option>
-                                                            <option value="PKT">PKT</option>
-                                                            <option value="ROLL">ROLL</option>
-                                                            <option value="SET">SET</option>
-                                                            <option value="SQFT">SQFT</option>
-                                                            <option value="SQMT">SQMT</option>
+                                                        <select class="form-control stc-sup-unit call_unit" name="stc-sup-unit[]">
+                                                            <?php
+                                                              if (!isset($con)) {
+                                                                include_once __DIR__ . '/../MCU/db.php';
+                                                              }
+                                                              echo stc_unit_options_html($con, '', 'SELECT', 'NA', true);
+                                                            ?>
                                                         </select>
                                                     </div>
                                                     <div class="stc-reqm-field">
@@ -1001,29 +984,13 @@ $(document).ready(function() {
                     <h4>Item Unit :</h4>
                 </div>
                 <div class="col-sm-12 col-md-6 col-lg-6">
-                    <select class="form-control stc-super-own-unit">
-                        <option value="NA">SELECT</option>
-                        <option value="BAG">BAG</option>
-                        <option value="BOTTLE">BOTTLE</option>
-                        <option value="BOX">BOX</option>
-                        <option value="BUNDLE">BUNDLE</option>
-                        <option value="CASE">CASE</option>
-                        <option value="CBM">CBM</option>
-                        <option value="COIL">COIL</option>
-                        <option value="FEET">FEET</option>
-                        <option value="JAR">JAR</option>
-                        <option value="KGS">KGS</option>
-                        <option value="LOT">LOT</option>
-                        <option value="LTR">LTR</option>
-                        <option value="MTR">MTR</option>
-                        <option value="MTS">MTS</option>
-                        <option value="NOS">NOS</option>
-                        <option value="PAIR">PAIR</option>
-                        <option value="PKT">PKT</option>
-                        <option value="ROLL">ROLL</option>
-                        <option value="SET">SET</option>
-                        <option value="SQFT">SQFT</option>
-                        <option value="SQMT">SQMT</option>
+                    <select class="form-control stc-super-own-unit call_unit">
+                        <?php
+                          if (!isset($con)) {
+                            include_once __DIR__ . '/../MCU/db.php';
+                          }
+                          echo stc_unit_options_html($con, '', 'SELECT', 'NA', true);
+                        ?>
                     </select>
                 </div>
                 <div class="col-sm-12 col-md-6 col-lg-6">

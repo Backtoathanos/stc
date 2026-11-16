@@ -77,6 +77,11 @@ class ragnarProduct extends tesseract{
 		return $odin;
 	}
 
+	// call units from master
+	public function call_unit($selected=''){
+		return stc_unit_options_html($this->stc_dbs, $selected, 'Select Unit', 'NA', true);
+	}
+
 	// add product to the database
 	public function stc_product_hit($stcpdname, $stcpddsc, $stcpdcat, $stcpdsubcat, $stcpdhsn, $stcpdpercentage, $stcpdunit, $stcpdstatus, $stcpdgst, $stcpdimages, $stcpdbrand, $stcpdtype = '', $stcpdinitrate = 0){
 		$this->last_inserted_product_id = 0;
@@ -1028,13 +1033,15 @@ if(isset($_POST['friday'])){
 	$fridaysubcat=new ragnarProduct();
 	$fridayrack=new ragnarProduct();
 	$fridaybrand=new ragnarProduct();
+	$fridayunit=new ragnarProduct();
 
 	$objfridaycat=$fridaycat->call_category();
 	$objfridaysubcat=$fridaysubcat->call_sub_category();
 	$objfridayrack=$fridayrack->call_rack();
 	$objfridaybrand=$fridaybrand->call_brand();
+	$objfridayunit=$fridayunit->call_unit();
 
-	$mount=array($objfridaycat, $objfridaysubcat, $objfridayrack, $objfridaybrand);
+	$mount=array($objfridaycat, $objfridaysubcat, $objfridayrack, $objfridaybrand, $objfridayunit);
 	echo json_encode($mount);
 }
 

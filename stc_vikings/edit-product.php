@@ -22,7 +22,6 @@ if ($pdid > 0) {
 }
 
 $stc_pd_types = array('Mechanical','Electrical','Civil','Instrumentation','Plumbing','HVAC','Safety','Electronics','Hardware','Consumable','Tools','Others');
-$stc_pd_units = array('Nos','Set','Feet','Mtr','Sqmt','Ltr','Bag','Roll','Lot','Kgs','Pkt','Case','Bundle','Pair');
 $curType = $stcretresult && !empty($stcretresult['stc_product_type']) ? $stcretresult['stc_product_type'] : '';
 $curUnit = $stcretresult ? $stcretresult['stc_product_unit'] : '';
 $curGst = $stcretresult ? (string) $stcretresult['stc_product_gst'] : '';
@@ -221,11 +220,8 @@ $h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); 
                                                         <div class="col-md-6">
                                                             <div class="stc-ap-field">
                                                                 <span class="stc-ap-label">Unit <span class="stc-req">*</span></span>
-                                                                <select class="custom-select tm-select-accounts stcpdunit" name="stcpdunit">
-                                                                    <option value="NA">Select Unit</option>
-                                                                    <?php foreach ($stc_pd_units as $u) { ?>
-                                                                        <option value="<?php echo $h($u); ?>"<?php echo (strcasecmp((string) $curUnit, $u) === 0) ? ' selected' : ''; ?>><?php echo $h($u); ?></option>
-                                                                    <?php } ?>
+                                                                <select class="custom-select tm-select-accounts stcpdunit call_unit" name="stcpdunit">
+                                                                    <?php echo stc_unit_options_html($con, $curUnit, 'Select Unit', 'NA', true); ?>
                                                                 </select>
                                                             </div>
                                                         </div>

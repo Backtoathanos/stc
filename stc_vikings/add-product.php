@@ -450,22 +450,13 @@ $stc_embed = isset($_GET['embed']) && (string) $_GET['embed'] === '1';
                                                             <div class="col-md-6">
                                                                 <div class="stc-ap-field">
                                                                     <span class="stc-ap-label">Unit <span class="stc-req">*</span></span>
-                                                                    <select class="custom-select tm-select-accounts" name="stcpdunit">
-                                                                        <option value="NA" selected>Select Unit</option>
-                                                                        <option value="Nos">Nos</option>
-                                                                        <option value="Set">Set</option>
-                                                                        <option value="Feet">Feet</option>
-                                                                        <option value="Mtr">Mtr</option>
-                                                                        <option value="Sqmt">Sqmt</option>
-                                                                        <option value="Ltr">Ltr</option>
-                                                                        <option value="Bag">Bag</option>
-                                                                        <option value="Roll">Roll</option>
-                                                                        <option value="Lot">Lot</option>
-                                                                        <option value="Kgs">Kgs</option>
-                                                                        <option value="Pkt">Pkt</option>
-                                                                        <option value="Case">Case</option>
-                                                                        <option value="Bundle">Bundle</option>
-                                                                        <option value="Pair">Pair</option>
+                                                                    <select class="custom-select tm-select-accounts call_unit" name="stcpdunit">
+                                                                        <?php
+                                                                          if (!isset($con)) {
+                                                                            include_once __DIR__ . '/../MCU/db.php';
+                                                                          }
+                                                                          echo stc_unit_options_html($con, '', 'Select Unit', 'NA', true);
+                                                                        ?>
                                                                     </select>
                                                                 </div>
                                                             </div>

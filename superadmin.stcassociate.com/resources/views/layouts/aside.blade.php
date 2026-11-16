@@ -39,7 +39,8 @@
                 @elseif(Request::segment(2) == 'state') active 
                 @elseif(Request::segment(2) == 'category') active 
                 @elseif(Request::segment(2) == 'subcategory') active 
-                @elseif(Request::segment(2) == 'brand') active 
+                @elseif(Request::segment(2) == 'brand') active
+                @elseif(Request::segment(2) == 'unit') active
                 @endif
               ">
               <i class="nav-icon fas fa-key"></i>
@@ -77,6 +78,12 @@
                 <a href="{{ url('/master/brand') }}" class="nav-link @if(Request::segment(2) == 'brand') active @endif">
                   <i class="far fa-circle nav-icon"></i>
                   <p>Brand</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="{{ url('/master/unit') }}" class="nav-link @if(Request::segment(2) == 'unit') active @endif">
+                  <i class="far fa-circle nav-icon"></i>
+                  <p>Unit</p>
                 </a>
               </li>
               <li class="nav-item">

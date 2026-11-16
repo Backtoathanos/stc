@@ -191,25 +191,13 @@ if(empty(@$_SESSION['stc_admin_info_id'])){
                     >Unit</label
                   >
                   <select
-                    class="custom-select tm-select-accounts"
+                    class="custom-select tm-select-accounts call_unit"
                     name="stcpdunit"
                   >
-                    <option value="NA" selected>Select Unit</option>
-                    <option value="Nos">Nos</option>
-                    <option value="Set">Set</option>
-                    <option value="Feet">Feet</option>
-                    <option value="Mtr">Mtr</option>
-                    <option value="Sqmt">Sqmt</option>
-                    <option value="Ltr">Ltr</option>
-                    <option value="Bag">Bag</option>
-                    <option value="Roll">Roll</option>
-                    <option value="Lot">Lot</option>
-                    <option value="Kgs">Kgs</option>
-                    <option value="Pkt">Pkt</option>
-                    <option value="Case">Case</option>
-                    <option value="Bundle">Bundle</option>
-                    <option value="Pair">Pair</option>
-                    
+                    <?php
+                      include_once __DIR__ . '/../MCU/db.php';
+                      echo stc_unit_options_html($con, '', 'Select Unit', 'NA', true);
+                    ?>
                   </select>
                 </div>
                 <div class="form-group mb-3">
