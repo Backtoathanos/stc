@@ -1551,7 +1551,7 @@ class ragnarGRNShow extends tesseract{
 						    <th scope="col" style="width: 20%;">Items</th>
 						    <th scope="col">HSN Code</th> 
 						    <th scope="col">Unit</th>
-						    <th scope="col">Qty</th>                         
+						    <th scope="col">Qty</th>
 						    <th scope="col">Price</th>
 						    <th scope="col">Amount</th>
 						    <th scope="col">GST</th>

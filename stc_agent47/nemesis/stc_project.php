@@ -3823,8 +3823,8 @@ class pirates_supervisor extends tesseract{
 		$offset=($page - 1) * $per_page;
 
 		$optimusprime='
-		<div class="stc-sdl-table-scroll" style="display:block;width:100%;max-width:100%;overflow-x:scroll;-webkit-overflow-scrolling:touch;">
-			<table class="table table-bordered table-hover stc-sdl-data-table" style="width:max-content;min-width:2600px;table-layout:auto;margin-bottom:0;">
+		<div class="stc-sdl-table-scroll">
+			<table class="table table-bordered table-hover stc-sdl-data-table">
 				<thead>
 					<tr>
 						<th class="text-center">DATE</th>

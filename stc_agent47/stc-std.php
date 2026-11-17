@@ -66,6 +66,8 @@ else {
             border: 1px solid #e8ecf1;
             border-radius: 10px;
             box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+            position: relative;
+            z-index: 2;
         }
         .stc-sdl-filter-card .card-body {
             padding: 18px 20px 16px;
@@ -184,79 +186,112 @@ else {
         .stc-datatable-filter{
             z-index: 90;
         }
-        .stc-sdl-results-card {
+        /*
+         * Horizontal scroll fix:
+         * Bootstrap .card is flex; min-width:auto lets children grow with the wide table,
+         * so the page clips and no inner scrollbar appears. Force block + min-width:0
+         * so ONLY #stc-sdl-xscroll scrolls sideways. Filters stay outside that scroller.
+         */
+        .stc-sdl-results-card.card {
+            display: block !important;
             border: 1px solid #e8ecf1;
             border-radius: 10px;
             min-height: 120px;
-            overflow: visible !important;
-            min-width: 0;
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
         }
         .stc-sdl-results-card .card-body {
-            padding: 16px;
-            overflow: visible !important;
-            min-width: 0;
+            display: block !important;
+            padding: 16px !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
         }
         .stc-sdl-pagination-wrap .pagination .page-item.disabled .page-link{
             pointer-events: none;
             opacity: 0.55;
         }
-        .stc-std-search-result {
-            width: 100%;
-            max-width: 100%;
-            min-width: 0;
-            overflow: visible !important;
-        }
-        /* Force horizontal scroll — do not let Bootstrap .table width:100% squeeze columns */
-        .stc-sdl-table-scroll {
+        #stc-sdl-xscroll {
             display: block !important;
+            box-sizing: border-box !important;
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
+            max-height: calc(100vh - 280px);
             overflow-x: scroll !important;
-            overflow-y: hidden !important;
+            overflow-y: auto !important;
             -webkit-overflow-scrolling: touch;
             border: 1px solid #e4e7ec;
             border-radius: 8px;
             background: #fff;
+            padding-bottom: 8px;
+            /* Always show scrollbar track so sideways scroll is obvious */
+            scrollbar-gutter: stable;
         }
-        table.table.stc-sdl-data-table,
-        .stc-sdl-data-table {
+        #stc-sdl-xscroll::-webkit-scrollbar {
+            height: 12px;
+            width: 12px;
+        }
+        #stc-sdl-xscroll::-webkit-scrollbar-thumb {
+            background: #98a2b3;
+            border-radius: 6px;
+        }
+        #stc-sdl-xscroll::-webkit-scrollbar-track {
+            background: #f2f4f7;
+        }
+        .stc-sdl-scroll-hint {
+            font-size: 12px;
+            color: #667085;
+            margin: 6px 0 0;
+        }
+        /* Wide child only when a results table is present */
+        #stc-sdl-xscroll .stc-std-search-result {
+            display: block !important;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+        #stc-sdl-xscroll .stc-std-search-result:has(table) {
             width: max-content !important;
-            min-width: 2600px !important;
+            min-width: 3600px !important;
+            max-width: none !important;
+        }
+        #stc-sdl-xscroll table,
+        #stc-sdl-xscroll table.table,
+        #stc-sdl-xscroll .stc-sdl-data-table {
+            width: max-content !important;
+            min-width: 3600px !important;
             max-width: none !important;
             margin-bottom: 0 !important;
             table-layout: auto !important;
+            border-collapse: collapse !important;
         }
-        table.table.stc-sdl-data-table thead th,
-        .stc-sdl-data-table thead th {
+        #stc-sdl-xscroll th,
+        #stc-sdl-xscroll td {
             white-space: nowrap !important;
-            vertical-align: middle;
+            vertical-align: middle !important;
+            min-width: 140px !important;
+            max-width: none !important;
+            padding: 8px 14px !important;
+            word-break: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+        }
+        #stc-sdl-xscroll thead th {
             font-size: 12px;
             background: #f8fafc;
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            min-width: 120px;
-            padding: 10px 12px !important;
-            word-break: normal !important;
-            overflow: visible !important;
-        }
-        table.table.stc-sdl-data-table tbody td,
-        .stc-sdl-data-table tbody td {
-            white-space: nowrap !important;
-            vertical-align: middle;
-            font-size: 13px;
-            min-width: 120px;
-            padding: 8px 12px !important;
-            word-break: normal !important;
-            overflow: visible !important;
         }
         #view-sdl .row,
-        #view-sdl .col-md-12,
-        #view-sdl .col-xl-12,
-        #view-sdl .col-sm-12 {
-            min-width: 0;
+        #view-sdl [class*="col-"] {
+            min-width: 0 !important;
             max-width: 100%;
+        }
+        .app-main__inner {
+            max-width: 100%;
+            overflow-x: hidden !important;
         }
         .stc-sdl-loading{
             padding: 24px;
@@ -442,9 +477,14 @@ else {
                                 <div class="col-md-12 col-xl-12">
                                     <div class="main-card mb-3 card stc-sdl-results-card">
                                         <div class="card-body">
-                                            <div class="stc-std-search-result">
-                                                <div class="text-muted text-center" style="padding:28px 12px;">Select a location and click Find.</div>
+                                            <div class="stc-sdl-pager-top"></div>
+                                            <p class="stc-sdl-scroll-hint stc-sdl-scroll-hint-live" style="display:none;">Drag the bottom scrollbar (or shift+wheel) to see more columns →</p>
+                                            <div id="stc-sdl-xscroll" class="stc-sdl-table-scroll">
+                                                <div class="stc-std-search-result">
+                                                    <div class="text-muted text-center" style="padding:28px 12px;">Select a location and click Find.</div>
+                                                </div>
                                             </div>
+                                            <div class="stc-sdl-pager-bottom"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -492,6 +532,134 @@ else {
         $(document).ready(function(){
             var sdlPageState = { page: 1, per_page: 25 };
 
+            function stcSdlScrollerPixelWidth(){
+                // Use filter card width as reference — it does not grow with the wide table
+                var filterCard = document.querySelector('.stc-sdl-filter-card');
+                var resultsCard = document.querySelector('.stc-sdl-results-card');
+                var inner = document.querySelector('.app-main__inner');
+                var w = 0;
+                if(filterCard && filterCard.clientWidth > 200){
+                    w = filterCard.clientWidth;
+                } else if(resultsCard && resultsCard.parentElement){
+                    w = resultsCard.parentElement.clientWidth;
+                } else if(inner){
+                    w = inner.clientWidth - 20;
+                } else {
+                    w = window.innerWidth - 320;
+                }
+                return Math.max(320, w);
+            }
+
+            function stcSdlLockScrollerWidth(){
+                var xscroll = document.getElementById('stc-sdl-xscroll');
+                var resultsCard = document.querySelector('.stc-sdl-results-card');
+                var cardBody = resultsCard ? resultsCard.querySelector('.card-body') : null;
+                if(!xscroll){ return; }
+                var w = stcSdlScrollerPixelWidth();
+                if(resultsCard){
+                    resultsCard.style.setProperty('width', w + 'px', 'important');
+                    resultsCard.style.setProperty('max-width', w + 'px', 'important');
+                    resultsCard.style.setProperty('overflow', 'hidden', 'important');
+                }
+                if(cardBody){
+                    cardBody.style.setProperty('width', '100%', 'important');
+                    cardBody.style.setProperty('max-width', '100%', 'important');
+                    cardBody.style.setProperty('overflow', 'hidden', 'important');
+                    cardBody.style.setProperty('box-sizing', 'border-box', 'important');
+                }
+                // Inner scroller = card body content width (minus padding ~32)
+                var innerW = Math.max(280, w - 36);
+                xscroll.style.setProperty('display', 'block', 'important');
+                xscroll.style.setProperty('box-sizing', 'border-box', 'important');
+                xscroll.style.setProperty('width', innerW + 'px', 'important');
+                xscroll.style.setProperty('max-width', innerW + 'px', 'important');
+                xscroll.style.setProperty('min-width', '0', 'important');
+                xscroll.style.setProperty('overflow-x', 'scroll', 'important');
+                xscroll.style.setProperty('overflow-y', 'auto', 'important');
+                xscroll.style.setProperty('max-height', 'calc(100vh - 280px)', 'important');
+            }
+
+            function stcSdlForceWideTable(tableEl){
+                if(!tableEl){ return; }
+                tableEl.classList.add('stc-sdl-data-table');
+                var colCount = tableEl.querySelectorAll('thead th').length || 36;
+                var minW = Math.max(3600, colCount * 150);
+                tableEl.style.setProperty('width', 'max-content', 'important');
+                tableEl.style.setProperty('min-width', minW + 'px', 'important');
+                tableEl.style.setProperty('max-width', 'none', 'important');
+                tableEl.style.setProperty('table-layout', 'auto', 'important');
+                tableEl.style.setProperty('margin-bottom', '0', 'important');
+                var cells = tableEl.querySelectorAll('th, td');
+                for(var i = 0; i < cells.length; i++){
+                    cells[i].style.setProperty('white-space', 'nowrap', 'important');
+                    cells[i].style.setProperty('max-width', 'none', 'important');
+                    cells[i].style.setProperty('min-width', '140px', 'important');
+                    cells[i].style.setProperty('overflow', 'visible', 'important');
+                    cells[i].style.setProperty('text-overflow', 'clip', 'important');
+                }
+                return minW;
+            }
+
+            function stcSdlPaintResults(html){
+                var host = document.querySelector('#stc-sdl-xscroll .stc-std-search-result');
+                var xscroll = document.getElementById('stc-sdl-xscroll');
+                var pagerTop = document.querySelector('.stc-sdl-pager-top');
+                var pagerBottom = document.querySelector('.stc-sdl-pager-bottom');
+                if(!host || !xscroll){ return; }
+
+                // Lock width BEFORE inserting the wide table (critical)
+                stcSdlLockScrollerWidth();
+
+                var tmp = document.createElement('div');
+                tmp.innerHTML = html;
+
+                var pagers = tmp.querySelectorAll('.stc-sdl-pagination-wrap');
+                var table = tmp.querySelector('table');
+                var nestedScroll = tmp.querySelector('.stc-sdl-table-scroll');
+                if(nestedScroll && !table){
+                    table = nestedScroll.querySelector('table');
+                }
+
+                if(pagerTop){ pagerTop.innerHTML = ''; }
+                if(pagerBottom){ pagerBottom.innerHTML = ''; }
+                host.innerHTML = '';
+
+                if(pagers[0] && pagerTop){
+                    pagerTop.appendChild(pagers[0]);
+                }
+                if(pagers[1] && pagerBottom){
+                    pagerBottom.appendChild(pagers[1]);
+                } else if(pagerTop && pagerTop.firstChild && pagerBottom){
+                    pagerBottom.appendChild(pagerTop.firstChild.cloneNode(true));
+                }
+
+                if(table){
+                    var minW = stcSdlForceWideTable(table) || 3600;
+                    host.style.setProperty('display', 'block', 'important');
+                    host.style.setProperty('width', 'max-content', 'important');
+                    host.style.setProperty('min-width', minW + 'px', 'important');
+                    host.style.setProperty('max-width', 'none', 'important');
+                    host.appendChild(table);
+                    stcSdlLockScrollerWidth();
+                    $('.stc-sdl-scroll-hint-live').show();
+                    setTimeout(function(){
+                        stcSdlLockScrollerWidth();
+                        var tw = table.scrollWidth || minW;
+                        host.style.setProperty('min-width', tw + 'px', 'important');
+                        table.style.setProperty('min-width', tw + 'px', 'important');
+                        xscroll.scrollLeft = 0;
+                    }, 50);
+                } else {
+                    host.style.cssText = '';
+                    host.innerHTML = '<div class="stc-sdl-loading text-danger">No table returned.</div>';
+                    $('.stc-sdl-scroll-hint-live').hide();
+                }
+            }
+
+            $(window).on('resize', function(){
+                stcSdlLockScrollerWidth();
+            });
+
             function stcLoadDownList(page){
                 var location_id=$('#stc-agent-sup-std-location-find').val();
                 var search=$('.stc-agent-sup-search-field').val();
@@ -506,7 +674,10 @@ else {
                 }
                 $('.stc-datatable-filter-ul').hide();
                 $('.stc-datatable-filter-ul li').hide();
+                var hostEl = document.querySelector('#stc-sdl-xscroll .stc-std-search-result');
+                if(hostEl){ hostEl.style.cssText = ''; }
                 $('.stc-std-search-result').html('<div class="stc-sdl-loading">Loading records...</div>');
+                $('.stc-sdl-pager-top, .stc-sdl-pager-bottom').empty();
                 $.ajax({
                     url         : "nemesis/stc_project.php",
                     method      : "POST",
@@ -520,7 +691,7 @@ else {
                         sdl_per_page:sdlPageState.per_page
                     },
                     success     : function(response_sdl){
-                        $('.stc-std-search-result').html(response_sdl);
+                        stcSdlPaintResults(response_sdl);
                         $('.stc-datatable-filter').prop('checked', false);
                         $('.stc-sdl-per-page').val(String(sdlPageState.per_page));
                     },

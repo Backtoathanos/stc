@@ -80,6 +80,23 @@ class prime extends tesseract{
 				mysqli_query($this->stc_dbs, "ALTER TABLE `toolstackelsdata` ADD `".$name."` ".$def);
 			}
 		}
+		// Equipment names from sheet can be longer than the original 90 chars
+		$tq = mysqli_query($this->stc_dbs, "SHOW COLUMNS FROM `toolstackelsdata` LIKE 'title'");
+		if($tq && ($trow = mysqli_fetch_assoc($tq))){
+			$type = strtolower((string)($trow['Type'] ?? ''));
+			if(preg_match('/varchar\((\d+)\)/', $type, $m) && (int)$m[1] < 255){
+				mysqli_query($this->stc_dbs, "ALTER TABLE `toolstackelsdata` MODIFY `title` VARCHAR(255) NULL");
+			}
+		}
+	}
+
+	private function stc_tandtdata_ymd($value){
+		$value = trim((string)$value);
+		if($value === '' || strpos($value, '0000-00-00') === 0){
+			return '';
+		}
+		$ts = strtotime($value);
+		return $ts ? date('Y-m-d', $ts) : '';
 	}
 
 	private function stc_tandtdata_left_status($due){
@@ -97,24 +114,27 @@ class prime extends tesseract{
 	public function stc_update_tandtdata($toolData) {
 		$this->stc_ensure_tandtdata_columns();
 		$result = '';
-		$dept = mysqli_real_escape_string($this->stc_dbs, $toolData['departmentName'] ?? '');
-		$model = mysqli_real_escape_string($this->stc_dbs, $toolData['modelNo'] ?? '');
-		$serial = mysqli_real_escape_string($this->stc_dbs, $toolData['serialThmNo'] ?? '');
-		$make = mysqli_real_escape_string($this->stc_dbs, $toolData['makeName'] ?? '');
-		$range = mysqli_real_escape_string($this->stc_dbs, $toolData['rangeValue'] ?? '');
+		$dept = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['departmentName'] ?? '')));
+		$model = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['modelNo'] ?? '')));
+		$serial = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['serialThmNo'] ?? '')));
+		$make = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['makeName'] ?? '')));
+		$range = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['rangeValue'] ?? '')));
+		$calDate = $this->stc_tandtdata_ymd($toolData['calibrationDate'] ?? '');
+		$calDue = $this->stc_tandtdata_ymd($toolData['calibrationDue'] ?? '');
+		$title = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['toolName'] ?? '')));
 		
 		// Check if it's an update or insert
 		if(isset($toolData['id']) && !empty($toolData['id'])){
 			// Update existing record
 			$updateQuery = "UPDATE `toolstackelsdata` SET 
-				`title` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['toolName']) . "',
+				`title` = '".$title."',
 				`department_name` = '".$dept."',
 				`model_no` = '".$model."',
 				`serial_thm_no` = '".$serial."',
 				`make_name` = '".$make."',
 				`range_value` = '".$range."',
-				`calibration_date` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['calibrationDate']) . "',
-				`calibration_due` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['calibrationDue']) . "'";
+				`calibration_date` = '".mysqli_real_escape_string($this->stc_dbs, $calDate)."',
+				`calibration_due` = '".mysqli_real_escape_string($this->stc_dbs, $calDue)."'";
 			
 			// Update docs only if a new file was uploaded
 			if(!empty($toolData['certificatePath'])){
@@ -145,14 +165,14 @@ class prime extends tesseract{
 					`docs`,
 					`created_by`
 				) VALUES (
-					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['toolName']) . "',
+					'".$title."',
 					'".$dept."',
 					'".$model."',
 					'".$serial."',
 					'".$make."',
 					'".$range."',
-					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['calibrationDate']) . "',
-					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['calibrationDue']) . "',
+					'".mysqli_real_escape_string($this->stc_dbs, $calDate)."',
+					'".mysqli_real_escape_string($this->stc_dbs, $calDue)."',
 					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['status']) . "',
 					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['certificatePath']) . "',
 					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['created_by']) . "'
@@ -180,6 +200,7 @@ class prime extends tesseract{
 				OR `model_no` REGEXP "'.$esc.'"
 				OR `serial_thm_no` REGEXP "'.$esc.'"
 				OR `make_name` REGEXP "'.$esc.'"
+				OR `range_value` REGEXP "'.$esc.'"
 			)';
 		}
 		
@@ -195,14 +216,32 @@ class prime extends tesseract{
 		$offset = ($page - 1) * $pageSize;
 		
 		// Get paginated data
-		$query = "SELECT * FROM `toolstackelsdata` WHERE " . $whereClause . " ORDER BY `id` DESC LIMIT " . intval($offset) . ", " . intval($pageSize);
+		$query = "SELECT
+				`id`,
+				`title`,
+				`department_name`,
+				`model_no`,
+				`serial_thm_no`,
+				`make_name`,
+				`range_value`,
+				`calibration_date`,
+				`calibration_due`,
+				`docs`,
+				`status`,
+				`created_by`
+			FROM `toolstackelsdata`
+			WHERE " . $whereClause . "
+			ORDER BY `id` DESC
+			LIMIT " . intval($offset) . ", " . intval($pageSize);
 		$optimusprimequery=mysqli_query($this->stc_dbs, $query);
 		$data = [];
-		if (mysqli_num_rows($optimusprimequery) > 0) {
+		if ($optimusprimequery && mysqli_num_rows($optimusprimequery) > 0) {
 			while ($row = mysqli_fetch_assoc($optimusprimequery)) {
 				$left = $this->stc_tandtdata_left_status($row['calibration_due'] ?? '');
-				$row['calibration_date'] = !empty($row['calibration_date']) ? date('d-m-Y', strtotime($row['calibration_date'])) : '';
-				$row['calibration_due'] = !empty($row['calibration_due']) ? date('d-m-Y', strtotime($row['calibration_due'])) : '';
+				$calYmd = $this->stc_tandtdata_ymd($row['calibration_date'] ?? '');
+				$dueYmd = $this->stc_tandtdata_ymd($row['calibration_due'] ?? '');
+				$row['calibration_date'] = $calYmd !== '' ? date('d-m-Y', strtotime($calYmd)) : '';
+				$row['calibration_due'] = $dueYmd !== '' ? date('d-m-Y', strtotime($dueYmd)) : '';
 				$row['left_day'] = $left['left_day'];
 				$row['cal_status'] = $left['cal_status'];
 				$data[] = $row;
@@ -217,11 +256,29 @@ class prime extends tesseract{
 
 	public function stc_call_tandtdata_by_id($id){
 		$this->stc_ensure_tandtdata_columns();
-		$query = "SELECT * FROM `toolstackelsdata` WHERE `id`='".mysqli_real_escape_string($this->stc_dbs, $id)."' AND `status`='1'";
+		$query = "SELECT
+				`id`,
+				`title`,
+				`department_name`,
+				`model_no`,
+				`serial_thm_no`,
+				`make_name`,
+				`range_value`,
+				`calibration_date`,
+				`calibration_due`,
+				`docs`,
+				`status`,
+				`created_by`
+			FROM `toolstackelsdata`
+			WHERE `id`='".mysqli_real_escape_string($this->stc_dbs, $id)."'
+			AND `status`='1'";
 		$result = mysqli_query($this->stc_dbs, $query);
 		if($result && $row = mysqli_fetch_assoc($result)){
-			$row['calibration_date'] = date('Y-m-d', strtotime($row['calibration_date']));
-			$row['calibration_due'] = date('Y-m-d', strtotime($row['calibration_due']));
+			$row['calibration_date'] = $this->stc_tandtdata_ymd($row['calibration_date'] ?? '');
+			$row['calibration_due'] = $this->stc_tandtdata_ymd($row['calibration_due'] ?? '');
+			$left = $this->stc_tandtdata_left_status($row['calibration_due']);
+			$row['left_day'] = $left['left_day'];
+			$row['cal_status'] = $left['cal_status'];
 			return array('status' => true, 'data' => $row);
 		}
 		return array('status' => false, 'message' => 'Tool not found');

@@ -926,7 +926,7 @@ else {
                                                             <th class="text-center">Department Name</th>
                                                             <th class="text-center">Equipment Name</th>
                                                             <th class="text-center">Model No</th>
-                                                            <th class="text-center">Serial/THM No</th>
+                                                            <th class="text-center">Serial No</th>
                                                             <th class="text-center">Make Name</th>
                                                             <th class="text-center">Range</th>
                                                             <th class="text-center">Calibration Issued Date</th>
@@ -3418,10 +3418,34 @@ else {
             // Call the function to fetch data on page load
             fetchToolsData('', 1);
 
+            function stcToolsRefreshLeftStatus(){
+                var due = $('#calibrationDue').val();
+                if(!due){
+                    $('#leftDayDisplay').val('');
+                    $('#calStatusDisplay').val('').css({backgroundColor:'', color:''});
+                    return;
+                }
+                var dueDate = new Date(due + 'T00:00:00');
+                var today = new Date();
+                today.setHours(0,0,0,0);
+                var days = Math.round((dueDate - today) / 86400000);
+                var status = days < 0 ? 'Expired' : 'On Time';
+                $('#leftDayDisplay').val(String(days));
+                $('#calStatusDisplay').val(status).css({
+                    backgroundColor: status === 'Expired' ? '#f8d7da' : '#d4edda',
+                    color: status === 'Expired' ? '#721c24' : '#155724',
+                    fontWeight: '600'
+                });
+            }
+
+            $('#calibrationDate, #calibrationDue').on('change', stcToolsRefreshLeftStatus);
+
             $('.datacallmethod').click(function(){
                 $('#toolsForm')[0].reset();
                 $('#toolsForm input[name="toolId"]').remove();
                 $('#toolsForm input[name="tandtdataaction"]').val('');
+                $('#leftDayDisplay').val('');
+                $('#calStatusDisplay').val('').css({backgroundColor:'', color:''});
                 $('#toolsModal .modal-title').text('TOOLS & TACKLES DATA - Add');
                 $('#toolsModal').modal('show');
             });
@@ -3446,8 +3470,9 @@ else {
                             $('#serialThmNo').val(tool.serial_thm_no || '');
                             $('#makeName').val(tool.make_name || '');
                             $('#rangeValue').val(tool.range_value || '');
-                            $('#calibrationDate').val(tool.calibration_date);
-                            $('#calibrationDue').val(tool.calibration_due);
+                            $('#calibrationDate').val(tool.calibration_date || '');
+                            $('#calibrationDue').val(tool.calibration_due || '');
+                            stcToolsRefreshLeftStatus();
                             
                             // Add hidden field for edit mode
                             if($('#toolsForm input[name="toolId"]').length === 0) {
@@ -4966,7 +4991,7 @@ else {
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="departmentName" class="form-label">Department Name</label>
-                            <input type="text" class="form-control" id="departmentName" name="departmentName" placeholder="LDR1">
+                            <input type="text" class="form-control" id="departmentName" name="departmentName" placeholder="Enter Department Name" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="toolName" class="form-label">Equipment Name</label>
@@ -4977,8 +5002,8 @@ else {
                             <input type="text" class="form-control" id="modelNo" name="modelNo" placeholder="Enter Model No">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="serialThmNo" class="form-label">Serial/THM No</label>
-                            <input type="text" class="form-control" id="serialThmNo" name="serialThmNo" placeholder="Enter Serial / THM No">
+                            <label for="serialThmNo" class="form-label">Serial No</label>
+                            <input type="text" class="form-control" id="serialThmNo" name="serialThmNo" placeholder="Enter Serial No">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="makeName" class="form-label">Make Name</label>
@@ -4995,6 +5020,14 @@ else {
                         <div class="col-md-6 mb-3">
                             <label for="calibrationDue" class="form-label">Calibration Due Date</label>
                             <input type="date" class="form-control" id="calibrationDue" name="calibrationDue" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="leftDayDisplay" class="form-label">Left Day</label>
+                            <input type="text" class="form-control" id="leftDayDisplay" readonly placeholder="Auto">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="calStatusDisplay" class="form-label">Status</label>
+                            <input type="text" class="form-control" id="calStatusDisplay" readonly placeholder="Auto">
                         </div>
                         <div class="col-md-12 mb-3">
                             <label for="certificate" class="form-label">Certificate Attended</label>
