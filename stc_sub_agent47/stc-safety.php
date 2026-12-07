@@ -966,6 +966,45 @@
                 return false;
             });
 
+            window.stcFillPlacesByLocation = function($locSelect, $placeSelect, placesMap, preservePlace){
+                var locName = $.trim($locSelect.find('option:selected').text() || '');
+                var locVal = $locSelect.val();
+                var placesObj = (placesMap && locName && locVal && locVal !== 'NA') ? (placesMap[locName] || {}) : {};
+                var places = Object.keys(placesObj).sort();
+                var html = '<option value="">Select</option>';
+                for(var i=0; i<places.length; i++){
+                    var p = places[i];
+                    html += '<option value="'+ $('<div>').text(p).html() +'">'+ $('<div>').text(p).html() +'</option>';
+                }
+                $placeSelect.html(html);
+                if(preservePlace){
+                    $placeSelect.val(preservePlace);
+                    if($placeSelect.val() !== preservePlace){
+                        // Keep saved place visible even if master mapping drifted
+                        $placeSelect.append('<option value="'+ $('<div>').text(preservePlace).html() +'">'+ $('<div>').text(preservePlace).html() +'</option>');
+                        $placeSelect.val(preservePlace);
+                    }
+                }
+            };
+
+            window.stcTbmReloadPlaces = function(preservePlace){
+                window.stcFillPlacesByLocation(
+                    $('#stc-tbtm-location'),
+                    $('#stc-tbtm-place'),
+                    window.stcTbmPlacesByLocation || {},
+                    preservePlace || ''
+                );
+            };
+
+            window.stcCapaReloadSites = function(preserveSite){
+                window.stcFillPlacesByLocation(
+                    $('#stc-capa-location'),
+                    $('#stc-capa-sitename'),
+                    window.stcCapaPlacesByLocation || {},
+                    preserveSite || ''
+                );
+            };
+
             function call_tbm_fields(){
                 var stc_tbm_no=$('.stc-tbm-no').val();
                 $.ajax({
@@ -977,10 +1016,10 @@
                         // console.log(response_tbm);
                         $('#stc-tbtm-date').val(response_tbm.tbm.stc_safetytbm_date);
                         $('#stc-tbtm-time').val(response_tbm.tbm.stc_safetytbm_time);
-                        $('#stc-tbtm-place').val(response_tbm.tbm.stc_safetytbm_place);
                         // $('#stc-tbtm-location').val(response_tbm.tbm.stc_safetytbm_loc);
                         $('#stc-tbtm-location').val(response_tbm.tbm.stc_safetytbm_loc_id);
                         if(response_tbm.tbm.stc_safetytbm_loc_id=='0'){$('#stc-tbtm-location').val("NA");}
+                        window.stcTbmReloadPlaces(response_tbm.tbm.stc_safetytbm_place || '');
                         $('#stc-tbtm-agendaofmeet').val(response_tbm.tbm.stc_safetytbm_agendaofmeet);
                         $('#stc-tbtm-pointtone').val(response_tbm.tbm.stc_safetytbm_ptone);
                         $('#stc-tbtm-pointtwo').val(response_tbm.tbm.stc_safetytbm_pttwo);
@@ -1181,11 +1220,15 @@
             
             $('body').delegate('.stc-tbtm-dropdownfields', 'change', function(e){
                 e.preventDefault();
+                var $changed = $(this);
                 var stc_loc_id=$('#stc-tbtm-location').val();
+                if($changed.is('#stc-tbtm-location')){
+                    window.stcTbmReloadPlaces('');
+                }
                 if(stc_loc_id!="NA"){
                     save_tbm();
                     $('.saved-popup').remove();
-                    $(this).after('<p class="saved-popup text-success">Record Saved</p>');
+                    $changed.after('<p class="saved-popup text-success">Record Saved</p>');
                     setTimeout(function() {
                         $('.saved-popup').toggle(700);
                     }, 1000);
@@ -3250,7 +3293,11 @@
                     success     : function(response_vhl){
                         // console.log(response_vhl);
                         $('#stc-capa-location').val(response_vhl.loc_id);
-                        $('#stc-capa-sitename').val(response_vhl.sitename);
+                        if(typeof window.stcCapaReloadSites === 'function'){
+                            window.stcCapaReloadSites(response_vhl.sitename || '');
+                        }else{
+                            $('#stc-capa-sitename').val(response_vhl.sitename);
+                        }
                         $('#stc-capa-branch').val(response_vhl.branch);
                         $('#stc-capa-place').val(response_vhl.place);
                         $('#stc-capa-date').val(response_vhl.capa_date);
@@ -3397,10 +3444,14 @@
             });
             // update capa list
             $('body').delegate('.stc-capa-dropdownfields', 'change', function(){
+                var $changed = $(this);
+                if($changed.is('#stc-capa-location') && typeof window.stcCapaReloadSites === 'function'){
+                    window.stcCapaReloadSites('');
+                }
                 save_capa();
                 call_capa();
                 $('.saved-popup').remove();
-                $(this).after('<p class="saved-popup text-success">Record Saved</p>');
+                $changed.after('<p class="saved-popup text-success">Record Saved</p>');
             });
 
             // image upload (CAPA before) — convert HEIC → JPG before send
@@ -3663,40 +3714,52 @@
                                                 <option value="NA">Select</option>
                                                 <?php
                                                     include_once("../MCU/db.php");
+                                                    // One lean query: skip blank location/dept; Place is filtered by selected Location in JS
                                                     $dept_qry = mysqli_query($con, "
-                                                        SELECT DISTINCT `stc_status_down_list_department_loc_id`, 
-                                                                        `stc_status_down_list_department_location`, 
-                                                                        `stc_status_down_list_department_dept`, 
-                                                                        `stc_cust_project_id`
-                                                        FROM `stc_cust_pro_attend_supervise`
-                                                        INNER JOIN `stc_cust_project` 
-                                                        ON `stc_cust_project_id` = `stc_cust_pro_attend_supervise_pro_id` 
-                                                        INNER JOIN `stc_status_down_list_department` 
-                                                        ON `stc_cust_project_id` = `stc_status_down_list_department_loc_id` 			
-                                                        WHERE `stc_cust_pro_attend_supervise_super_id` = '".mysqli_real_escape_string($con, $_SESSION['stc_agent_sub_id'])."'
-                                                        ORDER BY `stc_status_down_list_department_dept` ASC
+                                                        SELECT DISTINCT
+                                                            d.`stc_status_down_list_department_loc_id` AS loc_id,
+                                                            TRIM(d.`stc_status_down_list_department_location`) AS location,
+                                                            TRIM(d.`stc_status_down_list_department_dept`) AS dept
+                                                        FROM `stc_cust_pro_attend_supervise` s
+                                                        INNER JOIN `stc_status_down_list_department` d
+                                                            ON d.`stc_status_down_list_department_loc_id` = s.`stc_cust_pro_attend_supervise_pro_id`
+                                                        WHERE s.`stc_cust_pro_attend_supervise_super_id` = '".mysqli_real_escape_string($con, $_SESSION['stc_agent_sub_id'])."'
+                                                          AND TRIM(IFNULL(d.`stc_status_down_list_department_location`,'')) <> ''
+                                                          AND TRIM(IFNULL(d.`stc_status_down_list_department_dept`,'')) <> ''
+                                                        ORDER BY location ASC, dept ASC
                                                     ");
 
-                                                    $place = '';
-                                                    $locarray = array();
-                                                    $locidarray = array();
-
-                                                    // Iterate over the department query results
-                                                    foreach($dept_qry as $dept_row) {
-                                                        $loc = $dept_row['stc_status_down_list_department_location']; // Correct field name to match your SELECT clause
-                                                        if (!in_array($loc, $locarray)) {
-                                                            $locarray[] = $loc;
-                                                            $locidarray[] = $dept_row['stc_status_down_list_department_loc_id'];
+                                                    $loc_options = array(); // location text => loc_id
+                                                    $places_by_location = array(); // location text => [dept, ...]
+                                                    if ($dept_qry) {
+                                                        while ($dept_row = mysqli_fetch_assoc($dept_qry)) {
+                                                            $loc = $dept_row['location'];
+                                                            $dept = $dept_row['dept'];
+                                                            $loc_id = (int)$dept_row['loc_id'];
+                                                            if ($loc === '' || $dept === '') {
+                                                                continue;
+                                                            }
+                                                            if (!isset($loc_options[$loc])) {
+                                                                $loc_options[$loc] = $loc_id;
+                                                            }
+                                                            if (!isset($places_by_location[$loc])) {
+                                                                $places_by_location[$loc] = array();
+                                                            }
+                                                            $places_by_location[$loc][$dept] = $dept;
                                                         }
-                                                        $place .= '<option value="'.$dept_row['stc_status_down_list_department_dept'].'">'.$dept_row['stc_status_down_list_department_dept'].'</option>';
                                                     }
-
-                                                    // Output unique department locations
-                                                    foreach($locarray as $key=>$row) {                                                        
-                                                        echo '<option value="'.$locidarray[$key].'">'.$row.'</option>';
+                                                    foreach ($loc_options as $loc_name => $loc_id) {
+                                                        echo '<option value="'.$loc_id.'">'.htmlspecialchars($loc_name, ENT_QUOTES, 'UTF-8').'</option>';
+                                                    }
+                                                    $stc_tbm_places_json = json_encode($places_by_location, JSON_UNESCAPED_UNICODE);
+                                                    if ($stc_tbm_places_json === false) {
+                                                        $stc_tbm_places_json = '{}';
                                                     }
                                                 ?>
                                             </select>
+                                            <script>
+                                                window.stcTbmPlacesByLocation = <?php echo $stc_tbm_places_json; ?>;
+                                            </script>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-12 col-xl-4">
@@ -3715,7 +3778,7 @@
                                         <h5 class="card-title">Place *</h5>
                                         <div class="position-relative form-group">
                                             <select class="form-control stc-tbtm-dropdownfields" id="stc-tbtm-place">
-                                                <?php echo $place;?>
+                                                <option value="">Select</option>
                                             </select>
                                         </div>
                                     </div>
@@ -4554,47 +4617,57 @@
                                                 <option value="NA">Select</option>
                                                 <?php
                                                     include_once("../MCU/db.php");
-                                                    $dept_qry = mysqli_query($con, "
-                                                        SELECT DISTINCT `stc_status_down_list_department_loc_id`, 
-                                                                        `stc_status_down_list_department_location`, 
-                                                                        `stc_status_down_list_department_dept`, 
-                                                                        `stc_cust_project_id`
-                                                        FROM `stc_cust_pro_attend_supervise`
-                                                        INNER JOIN `stc_cust_project` 
-                                                        ON `stc_cust_project_id` = `stc_cust_pro_attend_supervise_pro_id` 
-                                                        INNER JOIN `stc_status_down_list_department` 
-                                                        ON `stc_cust_project_id` = `stc_status_down_list_department_loc_id` 			
-                                                        WHERE `stc_cust_pro_attend_supervise_super_id` = '".mysqli_real_escape_string($con, $_SESSION['stc_agent_sub_id'])."'
-                                                        ORDER BY `stc_status_down_list_department_dept` ASC
+                                                    $capa_dept_qry = mysqli_query($con, "
+                                                        SELECT DISTINCT
+                                                            d.`stc_status_down_list_department_loc_id` AS loc_id,
+                                                            TRIM(d.`stc_status_down_list_department_location`) AS location,
+                                                            TRIM(d.`stc_status_down_list_department_dept`) AS dept
+                                                        FROM `stc_cust_pro_attend_supervise` s
+                                                        INNER JOIN `stc_status_down_list_department` d
+                                                            ON d.`stc_status_down_list_department_loc_id` = s.`stc_cust_pro_attend_supervise_pro_id`
+                                                        WHERE s.`stc_cust_pro_attend_supervise_super_id` = '".mysqli_real_escape_string($con, $_SESSION['stc_agent_sub_id'])."'
+                                                          AND TRIM(IFNULL(d.`stc_status_down_list_department_location`,'')) <> ''
+                                                          AND TRIM(IFNULL(d.`stc_status_down_list_department_dept`,'')) <> ''
+                                                        ORDER BY location ASC, dept ASC
                                                     ");
-
-                                                    $place = '';
-                                                    $locarray = array();
-                                                    $locidarray = array();
-
-                                                    // Iterate over the department query results
-                                                    foreach($dept_qry as $dept_row) {
-                                                        $loc = $dept_row['stc_status_down_list_department_location']; // Correct field name to match your SELECT clause
-                                                        if (!in_array($loc, $locarray)) {
-                                                            $locarray[] = $loc;
-                                                            $locidarray[] = $dept_row['stc_status_down_list_department_loc_id'];
+                                                    $capa_loc_options = array();
+                                                    $capa_places_by_location = array();
+                                                    if ($capa_dept_qry) {
+                                                        while ($dept_row = mysqli_fetch_assoc($capa_dept_qry)) {
+                                                            $loc = $dept_row['location'];
+                                                            $dept = $dept_row['dept'];
+                                                            $loc_id = (int)$dept_row['loc_id'];
+                                                            if ($loc === '' || $dept === '') {
+                                                                continue;
+                                                            }
+                                                            if (!isset($capa_loc_options[$loc])) {
+                                                                $capa_loc_options[$loc] = $loc_id;
+                                                            }
+                                                            if (!isset($capa_places_by_location[$loc])) {
+                                                                $capa_places_by_location[$loc] = array();
+                                                            }
+                                                            $capa_places_by_location[$loc][$dept] = $dept;
                                                         }
-                                                        $place .= '<option value="'.$dept_row['stc_status_down_list_department_dept'].'">'.$dept_row['stc_status_down_list_department_dept'].'</option>';
                                                     }
-
-                                                    // Output unique department locations
-                                                    foreach($locarray as $key=>$row) {                                                        
-                                                        echo '<option value="'.$locidarray[$key].'">'.$row.'</option>';
+                                                    foreach ($capa_loc_options as $loc_name => $loc_id) {
+                                                        echo '<option value="'.$loc_id.'">'.htmlspecialchars($loc_name, ENT_QUOTES, 'UTF-8').'</option>';
+                                                    }
+                                                    $stc_capa_places_json = json_encode($capa_places_by_location, JSON_UNESCAPED_UNICODE);
+                                                    if ($stc_capa_places_json === false) {
+                                                        $stc_capa_places_json = '{}';
                                                     }
                                                 ?>
                                             </select>
+                                            <script>
+                                                window.stcCapaPlacesByLocation = <?php echo $stc_capa_places_json; ?>;
+                                            </script>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-sm-12 col-xl-4">
                                         <h5 class="card-title">Sitename *</h5>
                                         <div class="position-relative form-group">
                                             <select class="form-control stc-capa-dropdownfields" id="stc-capa-sitename">
-                                                <?php echo $place;?>
+                                                <option value="">Select</option>
                                             </select>
                                         </div>
                                     </div>
