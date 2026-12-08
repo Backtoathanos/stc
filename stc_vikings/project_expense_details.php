@@ -36,23 +36,33 @@ if($hasProId || $combinerOnlyMode){
         }
     }
     if (!function_exists('stc_rent_bill_line')) {
-        function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_type, $rec_date, $date_from, $date_to, $purchase_rate = 0){
+        function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_type, $rec_date, $date_from, $date_to, $purchase_rate = 0, $return_date = ''){
             $qty = (float)$qty;
             $sale_rate = round((float)$sale_rate, 2);
             $monthly = stc_rent_monthly($purchase_rate, $rent_percent);
             // Product Returnable + rent % is the source of truth (not requisition item_type).
+            // Overlap of [dispatch → return/today] with sheet window — carry rent into later months until returned.
             if ((int)$returnable === 1 && $monthly > 0) {
                 $start = strtotime(substr((string)$rec_date, 0, 10));
                 $from = strtotime(substr((string)$date_from, 0, 10));
                 $to = strtotime(substr((string)$date_to, 0, 10));
                 $today = strtotime(date('Y-m-d'));
+                $returned = $return_date !== '' ? strtotime(substr((string)$return_date, 0, 10)) : false;
+                $out_end = $returned ?: $today;
                 $win_start = max($start ?: 0, $from ?: 0);
-                $win_end = min($to ?: $today, $today);
+                $win_end = min($to ?: $out_end, $out_end);
                 $days = ($win_start && $win_end >= $win_start) ? (int)floor(($win_end - $win_start) / 86400) + 1 : 0;
                 $months = $days / 30;
-                return array('rate' => $monthly, 'total' => round($qty * $monthly * $months, 2), 'days' => $days, 'months' => round($months, 2), 'rent' => true);
+                return array(
+                    'rate' => $monthly,
+                    'total' => round($qty * $monthly * $months, 2),
+                    'days' => $days,
+                    'months' => round($months, 2),
+                    'rent' => true,
+                    'carried' => ($start && $from && $start < $from) ? 1 : 0,
+                );
             }
-            return array('rate' => $sale_rate, 'total' => round($qty * $sale_rate, 2), 'days' => 0, 'months' => 0, 'rent' => false);
+            return array('rate' => $sale_rate, 'total' => round($qty * $sale_rate, 2), 'days' => 0, 'months' => 0, 'rent' => false, 'carried' => 0);
         }
     }
     foreach (array('stc_product_returnable' => 'TINYINT(1) NOT NULL DEFAULT 0', 'stc_product_rent_per_day' => 'DECIMAL(12,2) NOT NULL DEFAULT 0', 'stc_product_rent_percent' => 'DECIMAL(8,2) NOT NULL DEFAULT 0') as $col => $def) {
@@ -529,7 +539,18 @@ if($hasProId || $combinerOnlyMode){
                                                         ON A.stc_cust_super_requisition_list_items_rec_list_poaid = E.stc_purchase_product_adhoc_id
                                                         LEFT JOIN stc_product P ON P.stc_product_id = E.stc_purchase_product_adhoc_productid
                                                         ".$combinerJoin."
-                                                        WHERE DATE(A.stc_cust_super_requisition_list_items_rec_date) BETWEEN '".$dateFrom."' AND '".$dateTo."'
+                                                        WHERE (
+                                                            (
+                                                                IFNULL(P.stc_product_returnable,0)=1
+                                                                AND IFNULL(P.stc_product_rent_percent,0)>0
+                                                                AND DATE(A.stc_cust_super_requisition_list_items_rec_date) <= '".$dateTo."'
+                                                            )
+                                                            OR
+                                                            (
+                                                                (IFNULL(P.stc_product_returnable,0)=0 OR IFNULL(P.stc_product_rent_percent,0)<=0)
+                                                                AND DATE(A.stc_cust_super_requisition_list_items_rec_date) BETWEEN '".$dateFrom."' AND '".$dateTo."'
+                                                            )
+                                                        )
                                                         ".$projectWhere.$custWhere."
                                                         AND (E.stc_purchase_product_adhoc_rate > 0 OR (IFNULL(P.stc_product_returnable,0)=1 AND IFNULL(P.stc_product_rent_percent,0)>0))
                                                         ".$combinerWhere."
@@ -554,10 +575,16 @@ if($hasProId || $combinerOnlyMode){
                                                                 $dateTo,
                                                                 $req_row['purchase_rate']
                                                             );
+                                                            // Skip rent lines with no overlap in this sheet window
+                                                            if (!empty($bill['rent']) && (int)$bill['days'] < 1) {
+                                                                continue;
+                                                            }
                                                             $rate = $bill['rate'];
                                                             $total = $bill['total'];
                                                             if ($bill['rent']) {
-                                                                $req_row['item_name'] .= ' (rent ₹'.number_format($bill['rate'], 2).'/month × '.stc_rent_span_label($bill['days']).')';
+                                                                $span = stc_rent_span_label($bill['days']);
+                                                                $carry = !empty($bill['carried']) ? ' carried' : '';
+                                                                $req_row['item_name'] .= ' (rent ₹'.number_format($bill['rate'], 2).'/month × '.$span.$carry.')';
                                                             }
                                                             $req_row['rate'] = $rate;
                                                             $req_row['total'] = $total;

@@ -26,19 +26,23 @@ function stc_rent_span_label($days){
 	return implode(' ', $parts);
 }
 
-function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_type, $rec_date, $date_from, $date_to, $purchase_rate = 0){
+function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_type, $rec_date, $date_from, $date_to, $purchase_rate = 0, $return_date = ''){
 	$qty = (float)$qty;
 	$sale_rate = round((float)$sale_rate, 2);
 	$monthly = stc_rent_monthly($purchase_rate, $rent_percent);
 	// Product Returnable + rent % is the source of truth (not requisition item_type).
 	// Scaffolding/Cup lock lines are often typed Consumable but still billed as rent.
+	// Bill only the overlap of [dispatch → return/today] with the selected sheet window,
+	// so Sept shows partial days and later months keep charging until return.
 	if((int)$returnable === 1 && $monthly > 0){
 		$start = strtotime(substr((string)$rec_date, 0, 10));
 		$from = strtotime(substr((string)$date_from, 0, 10));
 		$to = strtotime(substr((string)$date_to, 0, 10));
 		$today = strtotime(date('Y-m-d'));
+		$returned = $return_date !== '' ? strtotime(substr((string)$return_date, 0, 10)) : false;
+		$out_end = $returned ?: $today;
 		$win_start = max($start ?: 0, $from ?: 0);
-		$win_end = min($to ?: $today, $today);
+		$win_end = min($to ?: $out_end, $out_end);
 		$days = ($win_start && $win_end >= $win_start) ? (int)floor(($win_end - $win_start) / 86400) + 1 : 0;
 		$months = $days / 30;
 		return array(
@@ -47,6 +51,7 @@ function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_
 			'days' => $days,
 			'months' => round($months, 2),
 			'rent' => true,
+			'carried' => ($start && $from && $start < $from) ? 1 : 0,
 		);
 	}
 	return array(
@@ -55,6 +60,7 @@ function stc_rent_bill_line($qty, $sale_rate, $returnable, $rent_percent, $item_
 		'days' => 0,
 		'months' => 0,
 		'rent' => false,
+		'carried' => 0,
 	);
 }
 
@@ -3532,6 +3538,8 @@ class ragnarPurchaseAdhoc extends tesseract{
 		$dateFrom=date('Y-m-d', strtotime($dateFrom));
 		$dateTo=date('Y-m-d', strtotime($dateTo));
 		$siteName = (int)$siteName;
+		// Returnable rent tools stay billable every month until returned (rec row still present).
+		// Consumables stay as dispatch-in-period only.
 		$query = "
 			SELECT D.stc_cust_project_id, D.stc_cust_project_title,
 				A.stc_cust_super_requisition_list_items_rec_id AS rec_id,
@@ -3559,7 +3567,18 @@ class ragnarPurchaseAdhoc extends tesseract{
 			LEFT JOIN stc_requisition_combiner RC
 			ON RC.stc_requisition_combiner_id = CR.stc_requisition_combiner_req_comb_id
 			WHERE D.stc_cust_project_cust_id='".$siteName."'
-			  AND DATE(A.stc_cust_super_requisition_list_items_rec_date) BETWEEN '".$dateFrom."' AND '".$dateTo."'
+			  AND (
+				(
+					IFNULL(P.stc_product_returnable, 0) = 1
+					AND IFNULL(P.stc_product_rent_percent, 0) > 0
+					AND DATE(A.stc_cust_super_requisition_list_items_rec_date) <= '".$dateTo."'
+				)
+				OR
+				(
+					(IFNULL(P.stc_product_returnable, 0) = 0 OR IFNULL(P.stc_product_rent_percent, 0) <= 0)
+					AND DATE(A.stc_cust_super_requisition_list_items_rec_date) BETWEEN '".$dateFrom."' AND '".$dateTo."'
+				)
+			  )
 			ORDER BY D.stc_cust_project_title
 		";
 		$result = mysqli_query($this->stc_dbs, $query);
@@ -3579,6 +3598,10 @@ class ragnarPurchaseAdhoc extends tesseract{
 				$recId = (int)$row['rec_id'];
 				if ($recId > 0 && empty($projects[$projectId]['billed_rec'][$recId])) {
 					$bill = stc_rent_bill_line($row['qty'], $row['rate'], $row['returnable'], $row['rent_percent'], $row['item_type'], $row['rec_date'], $dateFrom, $dateTo, $row['purchase_rate']);
+					if (!empty($bill['rent']) && (int)$bill['days'] < 1) {
+						$projects[$projectId]['billed_rec'][$recId] = 1;
+						continue;
+					}
 					$projects[$projectId]['total'] += $bill['total'];
 					$projects[$projectId]['billed_rec'][$recId] = 1;
 				}
