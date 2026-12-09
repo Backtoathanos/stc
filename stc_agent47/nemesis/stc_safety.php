@@ -73,6 +73,8 @@ class prime extends tesseract{
 			'serial_thm_no' => "VARCHAR(150) NOT NULL DEFAULT ''",
 			'make_name' => "VARCHAR(150) NOT NULL DEFAULT ''",
 			'range_value' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			// agent | vikings — each portal only sees its own rows (legacy blank/null treated as agent)
+			'portal' => "VARCHAR(20) NOT NULL DEFAULT 'agent'",
 		);
 		foreach($cols as $name => $def){
 			$q = mysqli_query($this->stc_dbs, "SHOW COLUMNS FROM `toolstackelsdata` LIKE '".$name."'");
@@ -122,6 +124,10 @@ class prime extends tesseract{
 		$calDate = $this->stc_tandtdata_ymd($toolData['calibrationDate'] ?? '');
 		$calDue = $this->stc_tandtdata_ymd($toolData['calibrationDue'] ?? '');
 		$title = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['toolName'] ?? '')));
+		$portal = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['portal'] ?? 'agent')));
+		if($portal !== 'vikings'){
+			$portal = 'agent';
+		}
 		
 		// Check if it's an update or insert
 		if(isset($toolData['id']) && !empty($toolData['id'])){
@@ -141,7 +147,8 @@ class prime extends tesseract{
 				$updateQuery .= ", `docs` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['certificatePath']) . "'";
 			}
 			
-			$updateQuery .= " WHERE `id` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['id']) . "'";
+			$updateQuery .= " WHERE `id` = '" . mysqli_real_escape_string($this->stc_dbs, $toolData['id']) . "'
+				AND (`portal`='agent' OR `portal`='' OR `portal` IS NULL)";
 			
 			$queryResult = mysqli_query($this->stc_dbs, $updateQuery);
 			if ($queryResult) {
@@ -163,7 +170,8 @@ class prime extends tesseract{
 					`calibration_due`,
 					`status`,
 					`docs`,
-					`created_by`
+					`created_by`,
+					`portal`
 				) VALUES (
 					'".$title."',
 					'".$dept."',
@@ -175,7 +183,8 @@ class prime extends tesseract{
 					'".mysqli_real_escape_string($this->stc_dbs, $calDue)."',
 					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['status']) . "',
 					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['certificatePath']) . "',
-					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['created_by']) . "'
+					'" . mysqli_real_escape_string($this->stc_dbs, $toolData['created_by']) . "',
+					'".$portal."'
 				)
 			");
 		
@@ -191,7 +200,7 @@ class prime extends tesseract{
 
 	public function stc_call_tandtdata($search, $page = 1, $pageSize = 10){
 		$this->stc_ensure_tandtdata_columns();
-		$whereClause = "`status`='1'";
+		$whereClause = "`status`='1' AND (`portal`='agent' OR `portal`='' OR `portal` IS NULL)";
 		if($search!=''){
 			$esc = mysqli_real_escape_string($this->stc_dbs, $search);
 			$whereClause .= ' AND (
@@ -268,10 +277,12 @@ class prime extends tesseract{
 				`calibration_due`,
 				`docs`,
 				`status`,
-				`created_by`
+				`created_by`,
+				`portal`
 			FROM `toolstackelsdata`
 			WHERE `id`='".mysqli_real_escape_string($this->stc_dbs, $id)."'
-			AND `status`='1'";
+			AND `status`='1'
+			AND (`portal`='agent' OR `portal`='' OR `portal` IS NULL)";
 		$result = mysqli_query($this->stc_dbs, $query);
 		if($result && $row = mysqli_fetch_assoc($result)){
 			$row['calibration_date'] = $this->stc_tandtdata_ymd($row['calibration_date'] ?? '');
@@ -389,6 +400,7 @@ if (isset($_POST['tandtdataaction'])) {
         'calibrationDue' => $_POST['calibrationDue'],
         'status' => 1,
         'created_by' => $_SESSION['stc_agent_id'],
+        'portal' => 'agent',
         'certificatePath' => ''
     ];
     

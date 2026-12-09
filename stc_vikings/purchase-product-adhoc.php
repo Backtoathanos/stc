@@ -1026,6 +1026,7 @@ include("kattegat/role_check.php");
       .bd-modal-merchant-sync-rename label,
       .bd-modal-merchant-sync-add label,
       .bd-modal-rent-edit label,
+      .bd-modal-tandt-data label,
       .bd-modal-merchant-sync-rename .stc-mersync-label,
       .bd-modal-merchant-sync-add .stc-mersync-label,
       .bd-modal-rent-edit .stc-mersync-label {
@@ -1040,6 +1041,14 @@ include("kattegat/role_check.php");
           font-weight: 600;
           color: #495057;
           line-height: 1.3;
+      }
+      .bd-modal-tandt-data .form-control {
+          position: relative !important;
+          z-index: 1;
+          pointer-events: auto !important;
+      }
+      .bd-modal-tandt-data #stc-tandt-form-panel .mb-3 {
+          margin-bottom: 12px;
       }
       .bd-modal-merchant-sync-rename .form-group,
       .bd-modal-merchant-sync-add .form-group {
@@ -1786,6 +1795,14 @@ include("kattegat/role_check.php");
                                             title="Returnable tools rent"
                                             aria-label="Returnable tools rent"
                                           ><i class="fa fa-wrench" aria-hidden="true"></i></a>
+                                          <a
+                                            class="btn btn-outline-primary"
+                                            data-toggle="modal"
+                                            data-target=".bd-modal-tandt-data"
+                                            href="javascript:void(0)"
+                                            title="T&amp;T Data (Calibration)"
+                                            aria-label="T and T Data"
+                                          ><i class="fa fa-certificate" aria-hidden="true"></i></a>
                                         </div>
 
                                         <button
@@ -7354,6 +7371,113 @@ include("kattegat/role_check.php");
         </div>
     </div>
 </div>
+<div class="modal fade bd-modal-tandt-data" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:1100px;width:96%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="stc-tandt-main-title">T&amp;T Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="stc-tandt-list-panel">
+                    <div class="row" style="margin-bottom:12px;">
+                        <div class="col-md-12">
+                            <label for="stc-tandt-search">Search</label>
+                            <input type="text" class="form-control" id="stc-tandt-search" placeholder="Equipment, department, model, serial or make" autocomplete="off">
+                        </div>
+                        <div class="col-md-12" style="margin-top:8px;display:flex;gap:8px;">
+                            <button type="button" class="btn btn-primary" id="stc-tandt-find" style="flex:1;">Search</button>
+                            <button type="button" class="btn btn-success" id="stc-tandt-add" style="flex:1;">Add</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height:460px;overflow:auto;">
+                        <table class="mb-0 table table-hover table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Sl No</th>
+                                    <th class="text-center">Department Name</th>
+                                    <th class="text-center">Equipment Name</th>
+                                    <th class="text-center">Model No</th>
+                                    <th class="text-center">Serial No</th>
+                                    <th class="text-center">Make Name</th>
+                                    <th class="text-center">Range</th>
+                                    <th class="text-center">Calibration Issued Date</th>
+                                    <th class="text-center">Calibration Due Date</th>
+                                    <th class="text-center">Left Day</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center" width="8%">Certificate</th>
+                                    <th class="text-center" width="8%">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stc-tandt-tbody">
+                                <tr><td colspan="13" class="text-center">Open to load T&amp;T records.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="stc-tandt-pagination" style="margin-top:16px;text-align:center;"></div>
+                </div>
+                <div id="stc-tandt-form-panel" style="display:none;">
+                    <div style="margin-bottom:12px;">
+                        <button type="button" class="btn btn-link" id="stc-tandt-back" style="padding-left:0;">&larr; Back to list</button>
+                        <h5 id="stc-tandt-form-title" style="margin:8px 0 0;">TOOLS &amp; TACKLES DATA - Add</h5>
+                    </div>
+                    <form id="stc-tandt-form" enctype="multipart/form-data" autocomplete="off">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-department">Department Name</label>
+                                <input type="text" class="form-control" id="stc-tandt-department" name="departmentName" placeholder="Enter Department Name" required autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-toolname">Equipment Name</label>
+                                <input type="text" class="form-control" id="stc-tandt-toolname" name="toolName" placeholder="Enter Equipment Name" required autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-model">Model No</label>
+                                <input type="text" class="form-control" id="stc-tandt-model" name="modelNo" placeholder="Enter Model No" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-serial">Serial No</label>
+                                <input type="text" class="form-control" id="stc-tandt-serial" name="serialThmNo" placeholder="Enter Serial No" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-make">Make Name</label>
+                                <input type="text" class="form-control" id="stc-tandt-make" name="makeName" placeholder="Enter Make Name" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-range">Range</label>
+                                <input type="text" class="form-control" id="stc-tandt-range" name="rangeValue" placeholder="Enter Range" autocomplete="off">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-caldate">Calibration Issued Date</label>
+                                <input type="date" class="form-control" id="stc-tandt-caldate" name="calibrationDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-caldue">Calibration Due Date</label>
+                                <input type="date" class="form-control" id="stc-tandt-caldue" name="calibrationDue" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-leftday">Left Day</label>
+                                <input type="text" class="form-control" id="stc-tandt-leftday" readonly placeholder="Auto" tabindex="-1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="stc-tandt-status">Status</label>
+                                <input type="text" class="form-control" id="stc-tandt-status" readonly placeholder="Auto" tabindex="-1">
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <label for="stc-tandt-certificate">Certificate Attended</label>
+                                <input type="file" class="form-control" id="stc-tandt-certificate" name="certificate">
+                            </div>
+                        </div>
+                        <input type="hidden" name="stc_tandt_save" value="1">
+                        <input type="hidden" name="toolId" id="stc-tandt-toolid" value="">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" id="stc-tandt-cancel">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade bd-modal-rent-edit" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -7493,6 +7617,198 @@ include("kattegat/role_check.php");
         else { $('.stc-adhocpo-find').first().trigger('click'); }
       } else {
         alert(msg || 'Could not save.');
+      }
+    });
+  });
+})(jQuery);
+</script>
+<script>
+(function($){
+  var tandtPage = 1;
+  var tandtPageSize = 10;
+  var tandtSearch = '';
+
+  function tandtEsc(v){ return $('<div>').text(v == null ? '' : v).html(); }
+  function tandtDocUrl(docs){
+    var d = String(docs || '');
+    if(!d) return '';
+    if(d.indexOf('http') === 0) return d;
+    return '../stc_agent47/docs/' + d;
+  }
+  function tandtRefreshLeftStatus(){
+    var due = $('#stc-tandt-caldue').val();
+    if(!due){
+      $('#stc-tandt-leftday').val('');
+      $('#stc-tandt-status').val('').css({backgroundColor:'', color:''});
+      return;
+    }
+    var dueDate = new Date(due + 'T00:00:00');
+    var today = new Date();
+    today.setHours(0,0,0,0);
+    var days = Math.round((dueDate - today) / 86400000);
+    var status = days < 0 ? 'Expired' : 'On Time';
+    $('#stc-tandt-leftday').val(String(days));
+    $('#stc-tandt-status').val(status).css({
+      backgroundColor: status === 'Expired' ? '#f8d7da' : '#d4edda',
+      color: status === 'Expired' ? '#721c24' : '#155724',
+      fontWeight: '600'
+    });
+  }
+  function tandtPaintPagination(total){
+    var totalPages = Math.ceil((total || 0) / tandtPageSize);
+    var $pg = $('#stc-tandt-pagination');
+    if(totalPages <= 1){ $pg.html(''); return; }
+    var html = '<nav><ul class="pagination justify-content-center" style="margin:0;">';
+    if(tandtPage > 1){
+      html += '<li class="page-item"><a class="page-link stc-tandt-page" href="javascript:void(0)" data-page="'+(tandtPage-1)+'">Previous</a></li>';
+    }
+    var start = Math.max(1, tandtPage - 2);
+    var end = Math.min(totalPages, tandtPage + 2);
+    for(var i = start; i <= end; i++){
+      html += '<li class="page-item'+(i===tandtPage?' active':'')+'"><a class="page-link stc-tandt-page" href="javascript:void(0)" data-page="'+i+'">'+i+'</a></li>';
+    }
+    if(tandtPage < totalPages){
+      html += '<li class="page-item"><a class="page-link stc-tandt-page" href="javascript:void(0)" data-page="'+(tandtPage+1)+'">Next</a></li>';
+    }
+    html += '</ul></nav>';
+    $pg.html(html);
+  }
+  function tandtLoad(page){
+    if(page) tandtPage = page;
+    $('#stc-tandt-tbody').html('<tr><td colspan="13" class="text-center">Loading…</td></tr>');
+    $.post('kattegat/ragnar_purchase.php', {
+      stc_tandt_list: 1,
+      search: tandtSearch,
+      page: tandtPage,
+      pageSize: tandtPageSize
+    }, function(res){
+      var rows = (res && res.data) ? res.data : [];
+      var $tb = $('#stc-tandt-tbody');
+      if(!rows.length){
+        $tb.html('<tr><td colspan="13" class="text-center">No records found</td></tr>');
+        tandtPaintPagination(0);
+        return;
+      }
+      var html = '';
+      var sl = (tandtPage - 1) * tandtPageSize;
+      $.each(rows, function(_, tool){
+        sl++;
+        var calStatus = tool.cal_status || '';
+        var statusHtml = calStatus === 'Expired'
+          ? '<span style="background:#f8d7da;color:#721c24;padding:2px 8px;border-radius:3px;">Expired</span>'
+          : (calStatus === 'On Time' ? '<span style="background:#d4edda;color:#155724;padding:2px 8px;border-radius:3px;">On Time</span>' : '');
+        var cert = tool.docs
+          ? '<a href="'+tandtEsc(tandtDocUrl(tool.docs))+'" target="_blank" class="btn btn-info btn-sm" title="View Certificate"><i class="fa fa-eye"></i></a>'
+          : 'N/A';
+        html += '<tr>'
+          + '<td class="text-center">'+sl+'</td>'
+          + '<td>'+tandtEsc(tool.department_name)+'</td>'
+          + '<td>'+tandtEsc(tool.title)+'</td>'
+          + '<td>'+tandtEsc(tool.model_no)+'</td>'
+          + '<td>'+tandtEsc(tool.serial_thm_no)+'</td>'
+          + '<td>'+tandtEsc(tool.make_name)+'</td>'
+          + '<td>'+tandtEsc(tool.range_value)+'</td>'
+          + '<td class="text-center">'+tandtEsc(tool.calibration_date)+'</td>'
+          + '<td class="text-center">'+tandtEsc(tool.calibration_due)+'</td>'
+          + '<td class="text-center">'+(tool.left_day !== undefined && tool.left_day !== '' ? tandtEsc(tool.left_day) : '')+'</td>'
+          + '<td class="text-center">'+statusHtml+'</td>'
+          + '<td class="text-center">'+cert+'</td>'
+          + '<td class="text-center"><a href="javascript:void(0)" class="btn btn-secondary btn-sm stc-tandt-edit" data-id="'+tool.id+'" title="Edit"><i class="fa fa-edit"></i></a></td>'
+          + '</tr>';
+      });
+      $tb.html(html);
+      tandtPaintPagination(res.total_count || 0);
+    }, 'json').fail(function(){
+      $('#stc-tandt-tbody').html('<tr><td colspan="13" class="text-center text-danger">Failed to load.</td></tr>');
+    });
+  }
+  function tandtShowList(){
+    $('#stc-tandt-form-panel').hide();
+    $('#stc-tandt-list-panel').show();
+    $('#stc-tandt-main-title').text('T&T Data');
+  }
+  function tandtOpenForm(edit){
+    var formEl = $('#stc-tandt-form')[0];
+    if(formEl){ formEl.reset(); }
+    $('#stc-tandt-toolid').val('');
+    $('#stc-tandt-certificate').val('');
+    $('#stc-tandt-leftday').val('');
+    $('#stc-tandt-status').val('').css({backgroundColor:'', color:''});
+    $('#stc-tandt-form-title').text(edit ? 'TOOLS & TACKLES DATA - Edit' : 'TOOLS & TACKLES DATA - Add');
+    $('#stc-tandt-main-title').text(edit ? 'T&T Data - Edit' : 'T&T Data - Add');
+    $('#stc-tandt-list-panel').hide();
+    $('#stc-tandt-form-panel').show();
+    setTimeout(function(){ $('#stc-tandt-department').trigger('focus'); }, 50);
+  }
+
+  $('.bd-modal-tandt-data').on('shown.bs.modal', function(){
+    tandtShowList();
+    tandtLoad(1);
+  });
+  $('#stc-tandt-find').on('click', function(){
+    tandtSearch = $.trim($('#stc-tandt-search').val());
+    tandtLoad(1);
+  });
+  $('#stc-tandt-search').on('keydown', function(e){
+    if(e.keyCode === 13){ e.preventDefault(); $('#stc-tandt-find').click(); }
+  });
+  $(document).on('click', '.stc-tandt-page', function(){
+    tandtLoad(parseInt($(this).data('page'), 10) || 1);
+  });
+  $('#stc-tandt-add').on('click', function(){ tandtOpenForm(false); });
+  $('#stc-tandt-back, #stc-tandt-cancel').on('click', function(){ tandtShowList(); });
+  $('#stc-tandt-caldate, #stc-tandt-caldue').on('change', tandtRefreshLeftStatus);
+
+  $(document).on('click', '.stc-tandt-edit', function(e){
+    e.preventDefault();
+    var id = $(this).data('id');
+    $.post('kattegat/ragnar_purchase.php', { stc_tandt_by_id: 1, id: id }, function(res){
+      if(!(res && res.status && res.data)){
+        alert((res && res.message) || 'Failed to load tool data.');
+        return;
+      }
+      var tool = res.data;
+      tandtOpenForm(true);
+      $('#stc-tandt-toolid').val(tool.id);
+      $('#stc-tandt-department').val(tool.department_name || '');
+      $('#stc-tandt-toolname').val(tool.title || '');
+      $('#stc-tandt-model').val(tool.model_no || '');
+      $('#stc-tandt-serial').val(tool.serial_thm_no || '');
+      $('#stc-tandt-make').val(tool.make_name || '');
+      $('#stc-tandt-range').val(tool.range_value || '');
+      $('#stc-tandt-caldate').val(tool.calibration_date || '');
+      $('#stc-tandt-caldue').val(tool.calibration_due || '');
+      tandtRefreshLeftStatus();
+    }, 'json');
+  });
+
+  $('#stc-tandt-form').on('submit', function(e){
+    e.preventDefault();
+    var $btn = $(this).find('button[type="submit"]');
+    $btn.prop('disabled', true).after('<p class="text-success wait-circle">Please Wait...</p>');
+    var fd = new FormData(this);
+    $.ajax({
+      url: 'kattegat/ragnar_purchase.php',
+      type: 'POST',
+      data: fd,
+      processData: false,
+      contentType: false,
+      dataType: 'json',
+      success: function(res){
+        $('.wait-circle').remove();
+        $btn.prop('disabled', false);
+        if(res && res.status){
+          alert(res.message || 'Record Saved');
+          tandtShowList();
+          tandtLoad(tandtPage);
+        } else {
+          alert((res && res.message) || 'Failed to save record.');
+        }
+      },
+      error: function(){
+        $('.wait-circle').remove();
+        $btn.prop('disabled', false);
+        alert('Failed to save record.');
       }
     });
   });

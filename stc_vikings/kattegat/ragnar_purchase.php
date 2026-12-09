@@ -2699,6 +2699,172 @@ class ragnarPurchaseAdhoc extends tesseract{
 		return $rows;
 	}
 
+	/** Ensure T&T calibration table has the columns used by procurement UI. */
+	private function stc_ensure_tandtdata_columns(){
+		$cols = array(
+			'department_name' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			'model_no' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			'serial_thm_no' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			'make_name' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			'range_value' => "VARCHAR(150) NOT NULL DEFAULT ''",
+			// agent | vikings — each portal only sees its own rows
+			'portal' => "VARCHAR(20) NOT NULL DEFAULT 'agent'",
+		);
+		foreach($cols as $name => $def){
+			$q = mysqli_query($this->stc_dbs, "SHOW COLUMNS FROM `toolstackelsdata` LIKE '".$name."'");
+			if($q && mysqli_num_rows($q) === 0){
+				mysqli_query($this->stc_dbs, "ALTER TABLE `toolstackelsdata` ADD `".$name."` ".$def);
+			}
+		}
+		$tq = mysqli_query($this->stc_dbs, "SHOW COLUMNS FROM `toolstackelsdata` LIKE 'title'");
+		if($tq && ($trow = mysqli_fetch_assoc($tq))){
+			$type = strtolower((string)($trow['Type'] ?? ''));
+			if(preg_match('/varchar\((\d+)\)/', $type, $m) && (int)$m[1] < 255){
+				mysqli_query($this->stc_dbs, "ALTER TABLE `toolstackelsdata` MODIFY `title` VARCHAR(255) NULL");
+			}
+		}
+	}
+
+	private function stc_tandtdata_ymd($value){
+		$value = trim((string)$value);
+		if($value === '' || strpos($value, '0000-00-00') === 0){
+			return '';
+		}
+		$ts = strtotime($value);
+		return $ts ? date('Y-m-d', $ts) : '';
+	}
+
+	private function stc_tandtdata_left_status($due){
+		$due_ts = $due ? strtotime((string)$due) : false;
+		if(!$due_ts){
+			return array('left_day' => '', 'cal_status' => '');
+		}
+		$days = (int)round((strtotime(date('Y-m-d', $due_ts)) - strtotime(date('Y-m-d'))) / 86400);
+		return array(
+			'left_day' => $days,
+			'cal_status' => $days < 0 ? 'Expired' : 'On Time',
+		);
+	}
+
+	public function stc_call_tandtdata($search, $page = 1, $pageSize = 10){
+		$this->stc_ensure_tandtdata_columns();
+		$page = max(1, (int)$page);
+		$pageSize = max(1, min(50, (int)$pageSize));
+		$whereClause = "`status`='1' AND `portal`='vikings'";
+		if($search !== ''){
+			$esc = mysqli_real_escape_string($this->stc_dbs, $search);
+			$whereClause .= ' AND (
+				`title` REGEXP "'.$esc.'"
+				OR `department_name` REGEXP "'.$esc.'"
+				OR `model_no` REGEXP "'.$esc.'"
+				OR `serial_thm_no` REGEXP "'.$esc.'"
+				OR `make_name` REGEXP "'.$esc.'"
+				OR `range_value` REGEXP "'.$esc.'"
+			)';
+		}
+		$countResult = mysqli_query($this->stc_dbs, "SELECT COUNT(*) as total FROM `toolstackelsdata` WHERE ".$whereClause);
+		$totalCount = 0;
+		if($countResult && ($row = mysqli_fetch_assoc($countResult))){
+			$totalCount = (int)$row['total'];
+		}
+		$offset = ($page - 1) * $pageSize;
+		$query = mysqli_query($this->stc_dbs, "
+			SELECT `id`, `title`, `department_name`, `model_no`, `serial_thm_no`, `make_name`, `range_value`,
+				`calibration_date`, `calibration_due`, `docs`, `status`, `created_by`, `portal`
+			FROM `toolstackelsdata`
+			WHERE ".$whereClause."
+			ORDER BY `id` DESC
+			LIMIT ".$offset.", ".$pageSize."
+		");
+		$data = array();
+		if($query){
+			while($row = mysqli_fetch_assoc($query)){
+				$left = $this->stc_tandtdata_left_status($row['calibration_due'] ?? '');
+				$calYmd = $this->stc_tandtdata_ymd($row['calibration_date'] ?? '');
+				$dueYmd = $this->stc_tandtdata_ymd($row['calibration_due'] ?? '');
+				$row['calibration_date'] = $calYmd !== '' ? date('d-m-Y', strtotime($calYmd)) : '';
+				$row['calibration_due'] = $dueYmd !== '' ? date('d-m-Y', strtotime($dueYmd)) : '';
+				$row['left_day'] = $left['left_day'];
+				$row['cal_status'] = $left['cal_status'];
+				$data[] = $row;
+			}
+		}
+		return array('data' => $data, 'total_count' => $totalCount, 'page' => $page, 'pageSize' => $pageSize);
+	}
+
+	public function stc_call_tandtdata_by_id($id){
+		$this->stc_ensure_tandtdata_columns();
+		$id = (int)$id;
+		$query = mysqli_query($this->stc_dbs, "
+			SELECT `id`, `title`, `department_name`, `model_no`, `serial_thm_no`, `make_name`, `range_value`,
+				`calibration_date`, `calibration_due`, `docs`, `status`, `created_by`, `portal`
+			FROM `toolstackelsdata`
+			WHERE `id`='".$id."' AND `status`='1' AND `portal`='vikings'
+			LIMIT 1
+		");
+		if($query && ($row = mysqli_fetch_assoc($query))){
+			$row['calibration_date'] = $this->stc_tandtdata_ymd($row['calibration_date'] ?? '');
+			$row['calibration_due'] = $this->stc_tandtdata_ymd($row['calibration_due'] ?? '');
+			$left = $this->stc_tandtdata_left_status($row['calibration_due']);
+			$row['left_day'] = $left['left_day'];
+			$row['cal_status'] = $left['cal_status'];
+			return array('status' => true, 'data' => $row);
+		}
+		return array('status' => false, 'message' => 'Tool not found');
+	}
+
+	public function stc_update_tandtdata($toolData){
+		$this->stc_ensure_tandtdata_columns();
+		$dept = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['departmentName'] ?? '')));
+		$model = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['modelNo'] ?? '')));
+		$serial = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['serialThmNo'] ?? '')));
+		$make = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['makeName'] ?? '')));
+		$range = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['rangeValue'] ?? '')));
+		$calDate = $this->stc_tandtdata_ymd($toolData['calibrationDate'] ?? '');
+		$calDue = $this->stc_tandtdata_ymd($toolData['calibrationDue'] ?? '');
+		$title = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['toolName'] ?? '')));
+		$cert = mysqli_real_escape_string($this->stc_dbs, (string)($toolData['certificatePath'] ?? ''));
+		$createdBy = mysqli_real_escape_string($this->stc_dbs, (string)($toolData['created_by'] ?? 0));
+		$status = mysqli_real_escape_string($this->stc_dbs, (string)($toolData['status'] ?? 1));
+		$portal = mysqli_real_escape_string($this->stc_dbs, trim((string)($toolData['portal'] ?? 'vikings')));
+		if($portal !== 'agent'){
+			$portal = 'vikings';
+		}
+
+		if(!empty($toolData['id'])){
+			$id = (int)$toolData['id'];
+			$sql = "
+				UPDATE `toolstackelsdata` SET
+					`title`='".$title."',
+					`department_name`='".$dept."',
+					`model_no`='".$model."',
+					`serial_thm_no`='".$serial."',
+					`make_name`='".$make."',
+					`range_value`='".$range."',
+					`calibration_date`='".mysqli_real_escape_string($this->stc_dbs, $calDate)."',
+					`calibration_due`='".mysqli_real_escape_string($this->stc_dbs, $calDue)."'
+			";
+			if($cert !== ''){
+				$sql .= ", `docs`='".$cert."'";
+			}
+			$sql .= " WHERE `id`='".$id."' AND `portal`='vikings'";
+			return mysqli_query($this->stc_dbs, $sql) ? 'success' : ('not success: '.mysqli_error($this->stc_dbs));
+		}
+
+		$ok = mysqli_query($this->stc_dbs, "
+			INSERT INTO `toolstackelsdata`(
+				`title`, `department_name`, `model_no`, `serial_thm_no`, `make_name`, `range_value`,
+				`calibration_date`, `calibration_due`, `status`, `docs`, `created_by`, `portal`
+			) VALUES (
+				'".$title."', '".$dept."', '".$model."', '".$serial."', '".$make."', '".$range."',
+				'".mysqli_real_escape_string($this->stc_dbs, $calDate)."',
+				'".mysqli_real_escape_string($this->stc_dbs, $calDue)."',
+				'".$status."', '".$cert."', '".$createdBy."', '".$portal."'
+			)
+		");
+		return $ok ? 'success' : ('not success: '.mysqli_error($this->stc_dbs));
+	}
+
 	// call po adhoc
 	public function stc_call_poadhoc($itemname, $sourcedestination, $byrack, $status, $page, $pageSize, $adhoc_id = '', $product_id = '', $product_name = '', $adhoc_name = '', $received_by = '', $remarks = '', $sort_col = 'adhoc_id', $sort_dir = 'DESC'){
 		$this->stc_ensure_product_rent_columns();
@@ -5341,6 +5507,102 @@ if(isset($_POST['stc_tools_rent_list'])){
 	$bjornestocking = new ragnarPurchaseAdhoc();
 	header('Content-Type: application/json');
 	echo json_encode($bjornestocking->stc_tools_rent_dispatch_rows());
+	exit;
+}
+
+if(isset($_POST['stc_tandt_list'])){
+	$obj = new ragnarPurchaseAdhoc();
+	header('Content-Type: application/json');
+	echo json_encode($obj->stc_call_tandtdata(
+		isset($_POST['search']) ? $_POST['search'] : '',
+		isset($_POST['page']) ? (int)$_POST['page'] : 1,
+		isset($_POST['pageSize']) ? (int)$_POST['pageSize'] : 10
+	));
+	exit;
+}
+
+if(isset($_POST['stc_tandt_by_id'])){
+	$obj = new ragnarPurchaseAdhoc();
+	header('Content-Type: application/json');
+	echo json_encode($obj->stc_call_tandtdata_by_id(isset($_POST['id']) ? $_POST['id'] : 0));
+	exit;
+}
+
+if(isset($_POST['stc_tandt_save'])){
+	header('Content-Type: application/json');
+	$calDate = isset($_POST['calibrationDate']) ? $_POST['calibrationDate'] : '';
+	$calDue = isset($_POST['calibrationDue']) ? $_POST['calibrationDue'] : '';
+	if($calDate === '' || $calDue === ''){
+		echo json_encode(array('status' => false, 'message' => 'Calibration dates are required.'));
+		exit;
+	}
+	if(strtotime($calDue) < strtotime($calDate)){
+		echo json_encode(array('status' => false, 'message' => 'Calibration Due cannot be less than Calibration Date.'));
+		exit;
+	}
+	$obj = new ragnarPurchaseAdhoc();
+	$toolData = array(
+		'toolName' => isset($_POST['toolName']) ? $_POST['toolName'] : '',
+		'departmentName' => isset($_POST['departmentName']) ? $_POST['departmentName'] : '',
+		'modelNo' => isset($_POST['modelNo']) ? $_POST['modelNo'] : '',
+		'serialThmNo' => isset($_POST['serialThmNo']) ? $_POST['serialThmNo'] : '',
+		'makeName' => isset($_POST['makeName']) ? $_POST['makeName'] : '',
+		'rangeValue' => isset($_POST['rangeValue']) ? $_POST['rangeValue'] : '',
+		'calibrationDate' => $calDate,
+		'calibrationDue' => $calDue,
+		'status' => 1,
+		'created_by' => isset($_SESSION['stc_empl_id']) ? $_SESSION['stc_empl_id'] : 0,
+		'portal' => 'vikings',
+		'certificatePath' => '',
+	);
+	if(!empty($_POST['toolId'])){
+		$toolData['id'] = (int)$_POST['toolId'];
+	}
+	if(isset($_FILES['certificate']) && $_FILES['certificate']['error'] === UPLOAD_ERR_OK){
+		$fileTmpPath = $_FILES['certificate']['tmp_name'];
+		$fileName = str_replace(' ', '-', (string)$_FILES['certificate']['name']);
+		$cloudOk = false;
+		if(function_exists('stc_r2_product_upload_configured') && stc_r2_product_upload_configured()
+			&& function_exists('stc_r2_upload_safety_doc_from_path')
+			&& is_uploaded_file($fileTmpPath)){
+			$r2 = stc_r2_upload_safety_doc_from_path($fileTmpPath, 'tandtdata', isset($toolData['id']) ? (int)$toolData['id'] : 0, $fileName);
+			if(!empty($r2['ok']) && !empty($r2['public_url'])){
+				$toolData['certificatePath'] = $r2['public_url'];
+				$cloudOk = true;
+			}
+		}
+		if(!$cloudOk){
+			$uploadDir = __DIR__ . '/../../stc_agent47/docs/';
+			if(!is_dir($uploadDir)){
+				@mkdir($uploadDir, 0777, true);
+			}
+			$newFileName = uniqid().'-'.$fileName;
+			if(!move_uploaded_file($fileTmpPath, $uploadDir.$newFileName)){
+				echo json_encode(array('status' => false, 'message' => 'Failed to upload file'));
+				exit;
+			}
+			$toolData['certificatePath'] = $newFileName;
+		}
+	} elseif(!empty($toolData['id'])){
+		$existing = $obj->stc_call_tandtdata_by_id($toolData['id']);
+		if(!empty($existing['status']) && isset($existing['data']['docs'])){
+			$toolData['certificatePath'] = $existing['data']['docs'];
+		}
+	}
+	$result = $obj->stc_update_tandtdata($toolData);
+	if($result === 'success'){
+		echo json_encode(array(
+			'status' => true,
+			'message' => !empty($toolData['id']) ? 'Record Updated' : 'Record Saved',
+			'data' => array(
+				'id' => !empty($toolData['id']) ? $toolData['id'] : mysqli_insert_id($obj->stc_dbs),
+				'title' => $toolData['toolName'],
+				'docs' => $toolData['certificatePath'],
+			),
+		));
+	} else {
+		echo json_encode(array('status' => false, 'message' => 'Failed to save record.'));
+	}
 	exit;
 }
 
